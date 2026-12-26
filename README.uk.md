@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> Це оригінальний посібник [Swiftlyx/OpenChatMix](https://github.com/Swiftlyx/OpenChatMix), збережений у неофіційному
+> італійському форку [OpenChatMix-ITA](https://github.com/vinciraia99/OpenChatMix-ITA). Що змінює форк, його інсталятор та оновлення:
+> [українською](.github/README.uk.md) · [Italiano](.github/README.md).
+
 <p align="center">
   <img src="assets/OpenChatMix-256.png" width="112" alt="Іконка OpenChatMix">
 </p>

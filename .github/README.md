@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  Italiano · <a href="../README.md">English</a> · <a href="../README.uk.md">Українська</a>
+  Italiano · <a href="README.en.md">English</a> · <a href="README.uk.md">Українська</a>
 </p>
 
 > [!IMPORTANT]
@@ -24,7 +24,7 @@
 >
 > - aggiunge l'**italiano** all'app e ai componenti Info Screen e MQTT, e lo usa come lingua predefinita;
 > - aggiunge un **setup** per installare e disinstallare il programma;
-> - aggiunge una **pipeline** GitHub Actions che compila l'exe e il setup;
+> - aggiunge una **pipeline** GitHub Actions che compila l'exe e il setup e segue le release dell'originale;
 > - cerca gli **aggiornamenti** in questo repository, perché quelli originali sostituirebbero la versione italiana.
 >
 > Gli errori di traduzione o del setup vanno segnalati [qui](https://github.com/vinciraia99/OpenChatMix-ITA/issues). Per
@@ -122,7 +122,7 @@ dell'originale con il suffisso `-itafork`, per esempio `4.1.1-itafork`; le relea
 diventano `4.1.1-itafork.2`, `4.1.1-itafork.3` e così via.
 
 - Le modifiche del fork stanno quasi tutte in file separati, per ridurre i conflitti: `src/i18n_it.h` (testi italiani),
-  `installer/`, `.github/workflows/build.yml` e questo README.
+  `installer/`, le pipeline e i README in `.github/`.
 - I testi nuovi dell'originale compaiono in inglese finché non si traducono in `src/i18n_it.h`; la pipeline li elenca in un
   avviso.
 - Se GitHub segnala conflitti, **non** scegliere *Discard commits*: cancellerebbe la traduzione. Vanno risolti a mano.

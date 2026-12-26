@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> This is the original guide of [Swiftlyx/OpenChatMix](https://github.com/Swiftlyx/OpenChatMix), kept in the unofficial
+> Italian fork [OpenChatMix-ITA](https://github.com/vinciraia99/OpenChatMix-ITA). What the fork changes, its setup and its updates: [English](.github/README.en.md) ·
+> [Italiano](.github/README.md).
+
 <p align="center">
   <img src="assets/OpenChatMix-256.png" width="112" alt="OpenChatMix icon">
 </p>
