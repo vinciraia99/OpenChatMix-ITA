@@ -246,8 +246,8 @@ struct TrayMotion {
     LARGE_INTEGER last{};
 };
 
-// Loaded plugins of one chain, in the order of its settings; null where loading failed. Owned and destroyed on
-// the plugin thread.
+// Loaded plugins of one chain, in the order of its settings; null for one that is switched off and where loading
+// failed. Owned and destroyed on the plugin thread.
 struct LoadedPlugins {
     std::vector<std::unique_ptr<AudioPlugin>> plugins;
     bool loaded = false;
@@ -307,6 +307,7 @@ struct App {
     LevelKeeper micLevels;
     PluginThread pluginThread;
     std::array<LoadedPlugins, std::size(kPluginChains)> plugins;  // By EqChannel.
+    std::map<std::wstring, std::wstring> pluginNames;  // By path: names of plugins loaded since the start.
     std::wstring micInputId;    // The microphone the running chain records from.
     std::wstring micMonitorId;  // Where the running chain is listened to; empty when it is not.
     std::wstring micCableId;    // The recording side of the cable the chain plays into; empty when unknown.
@@ -1789,9 +1790,42 @@ MicDspSettings MicDsp() {
     dsp.compressor = g_app.settings.mic.compressor;
     dsp.order = g_app.settings.mic.order;
     if (g_app.settings.equalizer && g_app.settings.micEq.enabled) {
-        dsp.eq = std::make_shared<const ParametricEq>(g_app.settings.micEq.eq);
+        // Older versions offered Smart volume here too; the compressor does its work.
+        ParametricEq eq = g_app.settings.micEq.eq;
+        eq.effects.smartVolume = SmartVolume::Off;
+        dsp.eq = std::make_shared<const ParametricEq>(eq);
     }
     return dsp;
+}
+
+// The volume ChatMix plays an app at, as ApplyLevels() sets it; the devices of virtual device mode take their apps at
+// full volume.
+float AppVolume(const std::wstring& exe) {
+    const Settings& settings = g_app.settings;
+    if (settings.IsIgnored(exe)) {
+        return 1.0f;
+    }
+    const AppGroup group = settings.EffectiveGroupOf(exe);
+    const bool bridged = settings.routing.enabled && g_app.router.IsRunning();
+    const Levels levels = EffectiveLevels();
+    switch (group) {
+    case AppGroup::Game: return bridged && g_app.router.Routes(EqChannel::Game) ? 1.0f : levels.game / 100.0f;
+    case AppGroup::Chat: return bridged && g_app.router.Routes(EqChannel::Chat) ? 1.0f : levels.chat / 100.0f;
+    case AppGroup::Media: return bridged ? 1.0f : g_app.mediaMuted ? 0.0f : settings.mediaVolume / 100.0f;
+    case AppGroup::Aux: return bridged ? 1.0f : g_app.auxMuted ? 0.0f : settings.auxVolume / 100.0f;
+    }
+    return 1.0f;
+}
+
+AppSoundMix MicAppMix() {
+    const MicSettings& mic = g_app.settings.mic;
+    return {mic.appLevel / 100.0f, mic.appDuck, mic.appSound ? AppVolume(mic.appExe) : 1.0f};
+}
+
+// The app whose sound the microphone chain adds, and how.
+void PushMicApp() {
+    const MicSettings& mic = g_app.settings.mic;
+    g_app.mic.SetApp(mic.appSound ? mic.appExe : L"", MicAppMix());
 }
 
 // The playback side of the cable the microphone plays into.
@@ -1839,6 +1873,10 @@ void PushMic() {
             view.status = outputId.empty() ? T(Text::MicNoCable) : T(Text::RoutingDeviceMissing);
         }
     }
+    if (!settings.appExe.empty()) {
+        view.appName = DisplayName(settings.appPath, settings.appExe);
+    }
+    view.appUnavailable = settings.appSound && g_app.mic.AppUnavailable();
     g_app.panel->SetMic(view);
     PushPluginViews(EqChannel::Mic);
 }
@@ -1869,8 +1907,11 @@ void PushPluginViews(EqChannel channel) {
                 latency += instance.LatencySamples();
             }
         } else {
-            // Not loaded yet while the chain is off; only a failed load counts as an error.
-            plugin.loaded = !loaded.loaded;
+            const auto name = g_app.pluginNames.find(plugin.path);
+            const std::wstring file = FileNameOf(plugin.path);
+            plugin.name = name != g_app.pluginNames.end() ? name->second : file.substr(0, file.find_last_of(L'.'));
+            // Not loaded while it or the chain is off; only a failed load counts as an error.
+            plugin.loaded = !loaded.loaded || !plugin.enabled;
         }
         view.plugins.push_back(std::move(plugin));
     }
@@ -1909,7 +1950,9 @@ std::unique_ptr<AudioPlugin> LoadPlugin(EqChannel channel, const ChainPlugin& pl
             loaded->LoadState(ReadFileBytes(PluginStatePath(plugin)));
         }
     });
-    if (!loaded) {
+    if (loaded) {
+        g_app.pluginNames[plugin.path] = loaded->Name();
+    } else {
         Log("plugin not loaded: %s", Utf8(plugin.path).c_str());
     }
     return loaded;
@@ -1952,7 +1995,8 @@ void UnloadPlugins(EqChannel channel) {
     }
 }
 
-// Loads a chain's plugins for rate, or again with their saved settings when they were loaded for another rate.
+// Loads a chain's enabled plugins for rate, or again with their saved settings when they were loaded for another
+// rate.
 void LoadPlugins(EqChannel channel, UINT32 rate) {
     LoadedPlugins& loaded = LoadedOf(channel);
     if (loaded.loaded && loaded.rate == rate) {
@@ -1965,9 +2009,39 @@ void LoadPlugins(EqChannel channel, UINT32 rate) {
     loaded.loaded = true;
     loaded.rate = rate;
     for (const ChainPlugin& plugin : PluginsOf(g_app.settings, channel)) {
-        loaded.plugins.push_back(LoadPlugin(channel, plugin));
+        loaded.plugins.push_back(plugin.enabled ? LoadPlugin(channel, plugin) : nullptr);
     }
     SetTimer(g_app.window, kTimerSavePlugins, kSavePluginsMs, nullptr);
+}
+
+// Closes the plugins of a loaded chain that were switched off since before, their settings saved, and loads those that
+// were switched on.
+void SwitchPlugins(EqChannel channel, const std::vector<ChainPlugin>& before) {
+    LoadedPlugins& loaded = LoadedOf(channel);
+    const std::vector<ChainPlugin>& plugins = PluginsOf(g_app.settings, channel);
+    std::vector<std::pair<std::unique_ptr<AudioPlugin>, std::wstring>> closing;  // With the paths of their settings.
+    for (size_t index = 0; index < loaded.plugins.size() && index < plugins.size() && index < before.size(); ++index) {
+        const ChainPlugin& plugin = plugins[index];
+        if (plugin.enabled == before[index].enabled) {
+            continue;
+        }
+        if (plugin.enabled) {
+            loaded.plugins[index] = LoadPlugin(channel, plugin);
+        } else if (loaded.plugins[index]) {
+            Log("plugin closed: %s", Utf8(loaded.plugins[index]->Name()).c_str());
+            closing.emplace_back(std::move(loaded.plugins[index]), PluginStatePath(plugin));
+        }
+    }
+    // The audio thread lets go of them before they are destroyed on their own thread.
+    PushPlugins(channel);
+    if (!closing.empty()) {
+        g_app.pluginThread.Run([&closing] {
+            for (auto& [plugin, path] : closing) {
+                WriteFileBytes(path, plugin->SaveState());
+                plugin.reset();
+            }
+        });
+    }
 }
 
 // Plugins of the virtual device channels run with the equalizer. A chain loads at its bridge's rate once the
@@ -2047,6 +2121,7 @@ void StartMic() {
         }
     }
     g_app.mic.SetSettings(MicDsp());
+    PushMicApp();
     PushPlugins(EqChannel::Mic);
     // Listening goes where ChatMix plays: the routing output, or the Windows default device.
     const std::wstring monitor = settings.monitor ? CurrentOutput() : L"";
@@ -2391,6 +2466,7 @@ Levels EffectiveLevels() {
 }
 
 void ApplyLevels() {
+    g_app.mic.SetAppMix(MicAppMix());
     const Levels levels = EffectiveLevels();
     // Virtual device mode mixes the streams itself; until it runs, app volumes keep ChatMix working.
     const float media = g_app.mediaMuted ? 0.0f : g_app.settings.mediaVolume / 100.0f;
@@ -3059,9 +3135,13 @@ void PushAddOns() {
 
 // Third-party add-ons run while SteelSeries GG is closed; those that draw also need a headset display.
 void UpdateAddOns() {
-    const bool display = g_app.device.IsOpen() && g_app.device.Display().has_value();
+    const std::optional<DisplayCollection> display = g_app.device.IsOpen() ? g_app.device.Display() : std::nullopt;
+    const int displayRows = display ? display->spec.height : 0;
+    if (displayRows > 0) {
+        g_app.addOnScreens.SetDisplayRows(displayRows);
+    }
     const bool screens = g_app.addOns.ServesScreens();
-    g_app.addOns.Update(!g_app.ggRunning, display, g_app.settings.addOns, g_app.window, WM_APP_GAMESENSE);
+    g_app.addOns.Update(!g_app.ggRunning, displayRows, g_app.settings.addOns, g_app.window, WM_APP_GAMESENSE);
     if (screens != g_app.addOns.ServesScreens()) {
         if (!g_app.addOns.ServesScreens()) {
             g_app.addOnScreens.Clear();
@@ -4353,10 +4433,16 @@ void Host::OnSettingsEdit(const std::function<void(Settings&)>& edit) {
                !(before.micEq == after.micEq) || before.equalizer != after.equalizer) {
         g_app.mic.SetSettings(MicDsp());
     }
+    if (before.mic.appSound != after.mic.appSound || before.mic.appExe != after.mic.appExe ||
+        before.mic.appPath != after.mic.appPath || before.mic.appLevel != after.mic.appLevel ||
+        before.mic.appDuck != after.mic.appDuck) {
+        PushMicApp();
+        PushMic();
+    }
     for (const EqChannel channel : kPluginChains) {
         if (PluginsOf(before, channel) != PluginsOf(after, channel)) {
             if (LoadedOf(channel).loaded) {
-                PushPlugins(channel);
+                SwitchPlugins(channel, PluginsOf(before, channel));
             }
             PushPluginViews(channel);
         }
@@ -4719,6 +4805,31 @@ void NextOutputDevice() {
         return;
     }
     SwitchOutput(outputs[next], true);
+}
+
+// Adds the chosen app's sound to the microphone or leaves it out; the popup says why when it cannot be added.
+void ToggleMicApp() {
+    MicSettings& mic = g_app.settings.mic;
+    const bool popup = g_app.settings.showPopup;
+    if (!mic.enabled || mic.appExe.empty()) {
+        if (popup) {
+            g_app.osd->ShowMessage(kGlyphMicrophone, T(mic.enabled ? Text::NotSelected : Text::MicProcessingOff),
+                                   T(Text::MicAppToggle));
+        }
+        return;
+    }
+    mic.appSound = !mic.appSound;
+    Log("app sound in the microphone %s by the hotkey", mic.appSound ? "on" : "off");
+    Save();
+    PushSettings();
+    PushMicApp();
+    PushMic();
+    if (popup) {
+        g_app.osd->ShowMessage(
+            kGlyphMicrophone,
+            std::wstring(T(mic.appSound ? Text::OptOn : Text::OptOff)) + L" · " + DisplayName(mic.appPath, mic.appExe),
+            T(Text::MicAppToggle));
+    }
 }
 
 // Feeds the microphone chain from the next connected microphone in the order of preference. Virtual cables and
@@ -5236,6 +5347,9 @@ LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lPa
         case kHotkeyMicQuieter:
             StepMicVolume(-1);
             break;
+        case kHotkeyMicApp:
+            ToggleMicApp();
+            break;
         }
         return 0;
 
@@ -5364,6 +5478,10 @@ LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lPa
         Log("mic chain stopped");
         PushMic();
         SetTimer(window, kTimerMicRetry, kMicRetryMs, nullptr);
+        return 0;
+
+    case WM_APP_MIC_APP:
+        PushMic();
         return 0;
 
     case WM_APP_MIC_LEVEL:
