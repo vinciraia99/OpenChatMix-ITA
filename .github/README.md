@@ -112,6 +112,10 @@ powershell -File installer\build.ps1    :: compila tutto e crea in dist\ exe, zi
 
 ## Sincronizzazione con l'originale
 
+Ogni 6 ore [`sync.yml`](workflows/sync.yml) controlla se l'originale ha pubblicato una nuova release. Se c'è, la unisce a
+questo fork e pubblica exe e setup aggiornati; l'app li propone da sola, perché controlla le release di questo repository
+una volta al giorno. Se qualcosa va storto viene aperta una segnalazione.
+
 A ogni push su `main`, anche con il pulsante **Sync fork** di GitHub, la pipeline [`build.yml`](workflows/build.yml)
 ricompila tutto, prova a installare e disinstallare il setup e pubblica una nuova release. La versione è quella
 dell'originale più il numero dell'esecuzione, per esempio `4.1.1.7`.
