@@ -2,6 +2,8 @@
 
 #include <array>
 
+#include "i18n_it.h"
+
 namespace {
 
 constexpr size_t kCount = static_cast<size_t>(Text::Count);
@@ -2648,6 +2650,14 @@ constexpr std::array<const wchar_t*, kCount> kGerman = {
     L"Abdunkeln",
 };
 
+constexpr std::array<const wchar_t*, kCount> kItalian = [] {
+    std::array<const wchar_t*, kCount> table = kEnglish;
+    for (const ItalianText& entry : kItalianTexts) {
+        table[static_cast<size_t>(entry.id)] = entry.text;
+    }
+    return table;
+}();
+
 constexpr bool IsComplete(const std::array<const wchar_t*, kCount>& table) {
     for (const wchar_t* text : table) {
         if (!text) {
@@ -2659,7 +2669,7 @@ constexpr bool IsComplete(const std::array<const wchar_t*, kCount>& table) {
 static_assert(IsComplete(kEnglish) && IsComplete(kUkrainian) && IsComplete(kTurkish) && IsComplete(kGerman),
               "every Text needs a translation");
 
-Language g_language = Language::English;
+Language g_language = Language::Italian;
 
 }  // namespace
 
@@ -2675,6 +2685,7 @@ const wchar_t* T(Text text) {
     const auto& table = g_language == Language::Ukrainian ? kUkrainian
                         : g_language == Language::Turkish ? kTurkish
                         : g_language == Language::German  ? kGerman
+                        : g_language == Language::Italian ? kItalian
                                                           : kEnglish;
     return table[static_cast<size_t>(text)];
 }

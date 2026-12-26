@@ -616,23 +616,28 @@ struct Note {
     const char* uk;
     const char* tr;
     const char* de;
+    const char* it;
 };
 
 constexpr Note kNoteNoHost{"Enter the broker's address", "Вкажіть адресу брокера", "Broker'ın adresini girin",
-                           "Adresse des Brokers eingeben"};
+                           "Adresse des Brokers eingeben", "Inserisci l'indirizzo del broker"};
 constexpr Note kNoteConnecting{"Connecting to {host}…", "Підключення до {host}…", "Bağlanılıyor: {host}…",
-                               "Verbindung zu {host} …"};
-constexpr Note kNoteConnected{"Connected to {host}", "Підключено до {host}", "Bağlı: {host}", "Verbunden mit {host}"};
+                               "Verbindung zu {host} …", "Connessione a {host}…"};
+constexpr Note kNoteConnected{"Connected to {host}", "Підключено до {host}", "Bağlı: {host}", "Verbunden mit {host}",
+                              "Connesso a {host}"};
 constexpr Note kNoteUnreachable{"Can't reach {host}", "Немає зв'язку з {host}", "Ulaşılamıyor: {host}",
-                                "Keine Verbindung zu {host}"};
+                                "Keine Verbindung zu {host}", "Impossibile raggiungere {host}"};
 constexpr Note kNoteNoAnswer{"No MQTT answer from {host}", "Немає MQTT-відповіді від {host}",
-                             "MQTT yanıtı yok: {host}", "Keine MQTT-Antwort von {host}"};
+                             "MQTT yanıtı yok: {host}", "Keine MQTT-Antwort von {host}",
+                             "Nessuna risposta MQTT da {host}"};
 constexpr Note kNoteBadLogin{"The broker turned down the user name or password",
                              "Брокер не прийняв ім'я користувача чи пароль",
                              "Broker kullanıcı adını veya parolayı kabul etmedi",
-                             "Der Broker hat Benutzername oder Passwort abgelehnt"};
+                             "Der Broker hat Benutzername oder Passwort abgelehnt",
+                             "Il broker ha rifiutato il nome utente o la password"};
 constexpr Note kNoteRefused{"The broker refused the connection", "Брокер відхилив підключення",
-                            "Broker bağlantıyı reddetti", "Der Broker hat die Verbindung abgelehnt"};
+                            "Broker bağlantıyı reddetti", "Der Broker hat die Verbindung abgelehnt",
+                            "Il broker ha rifiutato la connessione"};
 
 std::string NoteJson(const Note& note, const std::string& host) {
     auto fill = [&host](std::string text) {
@@ -642,7 +647,7 @@ std::string NoteJson(const Note& note, const std::string& host) {
         return Quote(text);
     };
     return R"({"en":)" + fill(note.en) + R"(,"uk":)" + fill(note.uk) + R"(,"tr":)" + fill(note.tr) + R"(,"de":)" +
-           fill(note.de) + "}";
+           fill(note.de) + R"(,"it":)" + fill(note.it) + "}";
 }
 
 // The status as the reading thread last got it.
@@ -826,11 +831,15 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     }
     LocalFree(args);
     if (!given && !StartedByOpenChatMix()) {
-        const bool ukrainian = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_UKRAINIAN;
+        const WORD uiLanguage = PRIMARYLANGID(GetUserDefaultUILanguage());
         MessageBoxW(nullptr,
-                    ukrainian ? L"OpenChatMix MQTT є доповненням для OpenChatMix.\n\nДодайте його в OpenChatMix: "
+                    uiLanguage == LANG_UKRAINIAN ? L"OpenChatMix MQTT є доповненням для OpenChatMix.\n\nДодайте його в OpenChatMix: "
                                 L"Налаштування → Сторонні доповнення → Додати, і вкажіть там адресу MQTT-брокера. Тоді "
                                 L"OpenChatMix сам запускатиме його, поки SteelSeries GG закритий."
+                    : uiLanguage == LANG_ITALIAN
+                        ? L"OpenChatMix MQTT è un componente per OpenChatMix.\n\nAggiungilo in OpenChatMix: "
+                          L"Impostazioni → Componenti di terze parti → Aggiungi, e indica lì l'indirizzo del tuo broker "
+                          L"MQTT. OpenChatMix lo avvierà mentre SteelSeries GG è chiuso."
                               : L"OpenChatMix MQTT is an add-on for OpenChatMix.\n\nAdd it in OpenChatMix: Settings → "
                                 L"3rd party add-ons → Add, and enter your MQTT broker's address there. OpenChatMix then "
                                 L"starts it while SteelSeries GG is closed.",

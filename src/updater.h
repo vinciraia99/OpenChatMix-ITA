@@ -5,8 +5,9 @@
 #include <optional>
 #include <string>
 
-// Updates from the GitHub releases of the project. Nothing but these requests leaves the PC.
-inline constexpr wchar_t kUpdateRepository[] = L"Swiftlyx/OpenChatMix";
+// Updates from the GitHub releases of this Italian fork: those of the original project would replace it.
+// Nothing but these requests leaves the PC.
+inline constexpr wchar_t kUpdateRepository[] = L"vinciraia99/OpenChatMix-ITA";
 // "<exe> --install-update <file> <sha256>": the administrator half of an update into a folder only
 // administrators may write to.
 inline constexpr wchar_t kInstallUpdateFlag[] = L"--install-update";

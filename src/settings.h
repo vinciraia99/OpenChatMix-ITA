@@ -323,7 +323,7 @@ struct Settings {
     int auxVolume = 100;                               // Volume of the Aux group, likewise.
     std::array<Hotkey, kHotkeyCount> hotkeys{};
     UINT wheelModifiers = 0;                           // MOD_* held to turn the balance with the mouse wheel; 0 off.
-    Language language = Language::English;
+    Language language = Language::Italian;
     bool showPopup = true;                             // On-screen popup when hotkeys change the balance.
     bool dialPopup = true;                             // Popup for the headset wheel on headsets without a display.
     bool volumePopup = true;                           // Popup for the volume knob of a GameDAC or base station.

@@ -10,7 +10,7 @@
 // A setting an add-on program describes for the panel. The program carries the description as a resource:
 // RCDATA "OPENCHATMIX_OPTIONS", UTF-8 JSON {"options": [...]}, each entry with "type" (section, switch, choice,
 // multi, text, secret, search or hint), "key", "default", "label" and "hint" (a string, or an object of strings by
-// language code such as "en", "uk", "tr"), "choices" ([{"value", "label"}]), "showIf" (the key of a switch that must
+// language code such as "en", "uk", "tr", "it"), "choices" ([{"value", "label"}]), "showIf" (the key of a switch that must
 // be on) and, for multi, "query" (true: the program lists the choices) and "empty" (the label while none is ticked).
 // A secret is a text such as a password: the panel masks it and the settings keep it encrypted for the Windows user;
 // the program gets it in plain text. "screen": false beside "options" says the program draws nothing on the headset

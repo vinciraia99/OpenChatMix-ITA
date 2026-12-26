@@ -1,0 +1,116 @@
+# Compila OpenChatMix, i componenti e il setup.
+# - Push su main, compreso "Sync fork" dal progetto originale: pubblica anche una release con il nuovo setup.
+# - Pull request: compila soltanto; i file restano tra gli artifact dell'esecuzione.
+# La versione e' quella dell'originale piu' il numero dell'esecuzione, per esempio 4.1.1.7.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['.github/README.md']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+    env:
+      CL: /MP /FS  # Compila su tutti i core.
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cerca testi non tradotti
+        shell: pwsh
+        run: |
+          $enum = [regex]::Match((Get-Content src/i18n.h -Raw), '(?s)enum class Text \{(.*?)\};').Groups[1].Value
+          $names = [regex]::Matches($enum, '(?m)^\s*(\w+),') | ForEach-Object { $_.Groups[1].Value } | Where-Object { $_ -ne 'Count' }
+          $italian = Get-Content src/i18n_it.h -Raw
+          $missing = @($names | Where-Object { $italian -notmatch "Text::$_," })
+          Write-Host "$($names.Count) testi, $($missing.Count) da tradurre."
+          if ($missing) { Write-Host "::warning file=src/i18n_it.h::Testi ancora in inglese: $($missing -join ', ')" }
+
+      - name: Installa Inno Setup se manca
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup *\ISCC.exe")) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'Installazione di Inno Setup non riuscita.' }
+          }
+
+      - name: Compila e crea il setup
+        id: build
+        shell: pwsh
+        run: |
+          ./installer/build.ps1 -ForkBuild ${{ github.run_number }}
+          $version = (Select-String -Path src/version.h -Pattern 'APP_VERSION_STRING "(.+)"').Matches[0].Groups[1].Value
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Prova il setup
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          $folder = "$env:RUNNER_TEMP\OpenChatMix"
+          $install = Start-Process "dist\OpenChatMix-$env:VERSION-Setup.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/CURRENTUSER', '/COMPONENTS=app,infoscreen,mqtt', "/DIR=$folder" -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "Il setup e' terminato con codice $($install.ExitCode)." }
+          foreach ($file in 'OpenChatMix.exe', 'OpenChatMix-InfoScreen.exe', 'OpenChatMix-MQTT.exe') {
+            if (-not (Test-Path "$folder\$file")) { throw "$file non e' stato installato." }
+          }
+          $found = (Get-Item "$folder\OpenChatMix.exe").VersionInfo.FileVersion
+          if ($found -ne $env:VERSION) { throw "Versione installata inattesa: $found" }
+          Start-Process "$folder\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait
+          for ($i = 0; $i -lt 20 -and (Test-Path "$folder\OpenChatMix.exe"); ++$i) { Start-Sleep -Milliseconds 500 }
+          if (Test-Path "$folder\OpenChatMix.exe") { throw 'La disinstallazione non ha rimosso OpenChatMix.exe.' }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: OpenChatMix-${{ steps.build.outputs.version }}
+          path: |
+            dist/*.exe
+            dist/*.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+  release:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Pubblica la release
+        run: |
+          cat > note.md <<NOTE
+          Fork in italiano, non ufficiale, di [Swiftlyx/OpenChatMix](https://github.com/Swiftlyx/OpenChatMix). Novità dell'originale: [CHANGELOG](https://github.com/$GH_REPO/blob/$GITHUB_SHA/CHANGELOG.md).
+
+          - **OpenChatMix-$VERSION-Setup.exe**: installer (consigliato).
+          - OpenChatMix.exe: versione portatile, senza installazione.
+          - OpenChatMix-$VERSION-win-x64.zip: versione portatile con README e licenze.
+          - OpenChatMix-InfoScreen.exe e OpenChatMix-MQTT.exe: componenti facoltativi, disponibili anche nel setup.
+          - SHA256SUMS.txt: checksum dei file.
+
+          I file non sono firmati digitalmente: al primo avvio SmartScreen può chiedere conferma.
+          NOTE
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            gh release upload "v$VERSION" dist/* --clobber
+          else
+            gh release create "v$VERSION" dist/* --target "$GITHUB_SHA" --latest --title "OpenChatMix $VERSION (italiano)" --notes-file note.md
+          fi

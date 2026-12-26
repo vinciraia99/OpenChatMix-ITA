@@ -19,7 +19,7 @@ constexpr wchar_t kSecretPrefix[] = L"dpapi:";  // Before the Base64 of a secret
 
 struct CachedOptions {
     FILETIME written{};
-    Language language = Language::English;
+    Language language = Language::Italian;
     std::vector<AddOnOption> options;
     bool screen = true;
 };
@@ -29,6 +29,7 @@ const wchar_t* LanguageCode(Language language) {
     case Language::Ukrainian: return L"uk";
     case Language::Turkish: return L"tr";
     case Language::German: return L"de";
+    case Language::Italian: return L"it";
     default: return L"en";
     }
 }

@@ -617,11 +617,15 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         ExitProcess(saved ? 0 : 1);
     }
     if (!given && !StartedByOpenChatMix()) {
-        const bool ukrainian = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_UKRAINIAN;
+        const WORD uiLanguage = PRIMARYLANGID(GetUserDefaultUILanguage());
         MessageBoxW(nullptr,
-                    ukrainian ? L"OpenChatMix Info Screen є доповненням для OpenChatMix.\n\nДодайте його в OpenChatMix: "
+                    uiLanguage == LANG_UKRAINIAN ? L"OpenChatMix Info Screen є доповненням для OpenChatMix.\n\nДодайте його в OpenChatMix: "
                                 L"Налаштування → Сторонні доповнення → Додати. Тоді OpenChatMix сам запускатиме його, "
                                 L"поки SteelSeries GG закритий."
+                    : uiLanguage == LANG_ITALIAN
+                        ? L"OpenChatMix Info Screen è un componente per OpenChatMix.\n\nAggiungilo in OpenChatMix: "
+                          L"Impostazioni → Componenti di terze parti → Aggiungi. OpenChatMix lo avvierà mentre "
+                          L"SteelSeries GG è chiuso."
                               : L"OpenChatMix Info Screen is an add-on for OpenChatMix.\n\nAdd it in OpenChatMix: "
                                 L"Settings → 3rd party add-ons → Add. OpenChatMix then starts it while SteelSeries GG "
                                 L"is closed.",

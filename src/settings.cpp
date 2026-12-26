@@ -571,13 +571,15 @@ const wchar_t* LanguageCode(Language language) {
     case Language::Ukrainian: return L"uk";
     case Language::Turkish: return L"tr";
     case Language::German: return L"de";
+    case Language::Italian: return L"it";
     case Language::English: break;
     }
     return L"en";
 }
 
 Language ParseLanguage(const std::wstring& code) {
-    for (const Language language : {Language::Ukrainian, Language::Turkish, Language::German}) {
+    for (const Language language : {Language::Ukrainian, Language::Turkish, Language::German,
+                                    Language::Italian}) {
         if (_wcsicmp(code.c_str(), LanguageCode(language)) == 0) {
             return language;
         }
@@ -1130,7 +1132,7 @@ Settings LoadSettings(const std::wstring& path) {
         }
     }
     settings.language =
-        ParseLanguage(ReadString(path, kMainSection, L"Language", L"en"));
+        ParseLanguage(ReadString(path, kMainSection, L"Language", L"it"));
     const UINT wheel = static_cast<UINT>(wcstoul(ReadString(path, kMainSection, L"WheelModifiers", L"0").c_str(), nullptr, 0));
     if (std::find(std::begin(kWheelModifierChoices), std::end(kWheelModifierChoices), wheel) != std::end(kWheelModifierChoices)) {
         settings.wheelModifiers = wheel;

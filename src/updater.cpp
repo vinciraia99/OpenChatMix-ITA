@@ -130,7 +130,7 @@ std::vector<int> VersionParts(const std::wstring& version) {
         }
         start = end + 1;
     }
-    parts.resize(3, 0);
+    parts.resize(4, 0);  // The fourth part counts the releases of this fork.
     return parts;
 }
 

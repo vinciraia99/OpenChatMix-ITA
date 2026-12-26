@@ -1,0 +1,128 @@
+<p align="center">
+  <img src="../assets/OpenChatMix-256.png" width="112" alt="Icona di OpenChatMix">
+</p>
+
+<h1 align="center">OpenChatMix ITA</h1>
+
+<p align="center">
+  ChatMix leggero per qualsiasi cuffia su Windows: bilancia gioco e chat, elabora il microfono
+  e usa la manopola ChatMix delle cuffie SteelSeries Arctis senza SteelSeries GG né Sonar.
+</p>
+
+<p align="center">
+  <a href="https://github.com/vinciraia99/OpenChatMix-ITA/actions/workflows/build.yml"><img src="https://github.com/vinciraia99/OpenChatMix-ITA/actions/workflows/build.yml/badge.svg" alt="Build"></a>
+</p>
+
+<p align="center">
+  Italiano · <a href="../README.md">English</a> · <a href="../README.uk.md">Українська</a>
+</p>
+
+> [!IMPORTANT]
+> **Questo è un fork non ufficiale di [Swiftlyx/OpenChatMix](https://github.com/Swiftlyx/OpenChatMix), tradotto in
+> italiano.** Il programma è opera di [Swiftlyx](https://github.com/Swiftlyx), che non è coinvolto in questa versione.
+> Rispetto all'originale, il fork:
+>
+> - aggiunge l'**italiano** all'app e ai componenti Info Screen e MQTT, e lo usa come lingua predefinita;
+> - aggiunge un **setup** per installare e disinstallare il programma;
+> - aggiunge una **pipeline** GitHub Actions che compila l'exe e il setup;
+> - cerca gli **aggiornamenti** in questo repository, perché quelli originali sostituirebbero la versione italiana.
+>
+> Gli errori di traduzione o del setup vanno segnalati [qui](https://github.com/vinciraia99/OpenChatMix-ITA/issues). Per
+> sostenere il progetto, le donazioni vanno all'autore originale: [Ko-fi](https://ko-fi.com/swiftlyx).
+
+ChatMix bilancia l'audio del gioco e la chat vocale con un solo controllo: da una parte il gioco si alza e la chat si
+abbassa, dall'altra il contrario. OpenChatMix lo porta su qualsiasi cuffia o altoparlante, con scorciatoie, rotellina
+del mouse, pannello nell'area di notifica o una finestra propria.
+
+<p align="center">
+  <img src="../docs/screenshots/mixer.png" width="260" alt="Pannello del mixer">
+  &nbsp;
+  <img src="../docs/screenshots/headset.png" width="260" alt="Impostazioni delle cuffie">
+  &nbsp;
+  <img src="../docs/screenshots/equalizer.png" width="260" alt="Equalizzatore">
+</p>
+<p align="center"><sub>Le immagini vengono dal progetto originale e mostrano l'interfaccia in inglese.</sub></p>
+
+## Funzioni principali
+
+- **Gioco, Chat, Media e Aux**: le app sono divise in gruppi; ChatMix bilancia Gioco e Chat, mentre Media e Aux hanno un
+  volume proprio.
+- **Impostazioni native delle SteelSeries Arctis**: equalizzatore, microfono, ritorno voce, guadagno, luci, display,
+  batteria, spegnimento automatico, wireless e Bluetooth, a seconda del modello.
+- **Microfono**: soppressione del rumore, compressore, equalizzatore e plugin VST 2 e VST 3 (serve un cavo audio virtuale).
+- **Modalità dispositivi virtuali**: come in Sonar, con equalizzatore parametrico a 10 bande per canale.
+- **Profili app**: bilanciamento ed equalizzatori applicati mentre un gioco è in esecuzione.
+- **Schermo del GameDAC**: salvaschermo, visualizzatore e componenti Info Screen e GameSense.
+
+L'elenco dei modelli supportati e il loro stato sono in
+[Supported headsets](../README.md#supported-headsets) (in inglese).
+
+## Installazione
+
+Serve Windows 10 o 11 a 64 bit. Dalla pagina [Releases](https://github.com/vinciraia99/OpenChatMix-ITA/releases/latest) scarica uno di questi file:
+
+| File | A cosa serve |
+| --- | --- |
+| `OpenChatMix-<versione>-Setup.exe` | **Consigliato.** Installa il programma, senza diritti di amministratore, con i componenti facoltativi e il disinstallatore |
+| `OpenChatMix.exe` | Versione portatile: si avvia senza installazione |
+| `OpenChatMix-<versione>-win-x64.zip` | Versione portatile con README e licenze |
+
+Poi:
+
+1. Chiudi del tutto SteelSeries GG (icona nell'area di notifica → Exit) e disattivalo in *Gestione attività → App di
+   avvio*: GG e OpenChatMix non possono controllare le cuffie insieme.
+2. In *Impostazioni → Sistema → Audio* scegli come uscita le cuffie stesse, non *SteelSeries Sonar – Gaming*.
+3. Avvia OpenChatMix e fai clic sull'icona a due barre nell'area di notifica.
+
+I file non sono firmati digitalmente, quindi SmartScreen può chiedere conferma (*Ulteriori informazioni → Esegui
+comunque*). Puoi confrontare `Get-FileHash` con `SHA256SUMS.txt` della stessa release.
+
+Se usavi già OpenChatMix, le impostazioni restano, lingua compresa: per passare all'italiano vai in
+*Settings → General → Language*. La disinstallazione non cancella le impostazioni in `%APPDATA%`.
+
+## Guida rapida
+
+- **Bilanciare gioco e chat**: manopola ChatMix delle Arctis, `Ctrl + Alt + ←` / `→` (`↓` riporta in pari), cursore nella
+  scheda *Mixer* o rotellina del mouse (*Impostazioni → Scorciatoie → Rotellina del mouse*).
+- **Scegliere le app di chat**: *Mixer → Gruppi → Chat → Aggiungi*. Tutto il resto segue Gioco.
+- **Musica e video**: attiva il gruppo Media in *Impostazioni → Audio*.
+- **Pulire il microfono**: installa [VB-CABLE](https://vb-audio.com/Cable/), attiva *Impostazioni → Microfono → Elabora il
+  microfono* e scegli *CABLE Output* come microfono in Discord.
+- **Soppressione del rumore con IA**: il plugin `DeepFilterNet-OpenChatMix.dll` si scarica dalle
+  [release originali](https://github.com/Swiftlyx/OpenChatMix/releases/latest).
+
+Le guide complete sono nel [README originale in inglese](../README.md): [modalità dispositivi virtuali](../README.md#virtual-device-mode),
+[equalizzatore](../README.md#equalizer), [microfono](../README.md#microphone),
+[Info Screen](../README.md#info-screen-add-on-arctis-nova-pro), [MQTT](../README.md#mqtt-add-on-home-assistant) e
+[risoluzione dei problemi](../README.md#troubleshooting).
+
+## Compilazione
+
+Servono Visual Studio 2022 o successivo (o i Build Tools) con il carico di lavoro C++ e, per il setup,
+[Inno Setup 6](https://jrsoftware.org/isinfo.php).
+
+```bat
+build.bat                               :: compila build\OpenChatMix.exe
+powershell -File installer\build.ps1    :: compila tutto e crea in dist\ exe, zip, setup e checksum
+```
+
+## Sincronizzazione con l'originale
+
+A ogni push su `main`, anche con il pulsante **Sync fork** di GitHub, la pipeline [`build.yml`](workflows/build.yml)
+ricompila tutto, prova a installare e disinstallare il setup e pubblica una nuova release. La versione è quella
+dell'originale più il numero dell'esecuzione, per esempio `4.1.1.7`.
+
+- Le modifiche del fork stanno quasi tutte in file separati, per ridurre i conflitti: `src/i18n_it.h` (testi italiani),
+  `installer/`, `.github/workflows/build.yml` e questo README.
+- I testi nuovi dell'originale compaiono in inglese finché non si traducono in `src/i18n_it.h`; la pipeline li elenca in un
+  avviso.
+- Se GitHub segnala conflitti, **non** scegliere *Discard commits*: cancellerebbe la traduzione. Vanno risolti a mano.
+
+## Licenza e avvertenze
+
+[MIT](../LICENSE) © 2026 Swiftlyx. Le licenze del codice di terze parti sono in
+[THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md); i ringraziamenti dell'autore nel
+[README originale](../README.md#acknowledgements).
+
+Né il progetto originale né questo fork sono affiliati a SteelSeries o approvati da essa. SteelSeries, Arctis, GameDAC,
+Sonar e ChatMix sono marchi di SteelSeries ApS. Il software è fornito così com'è, senza garanzie: si usa a proprio rischio.
