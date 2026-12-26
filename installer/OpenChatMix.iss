@@ -69,6 +69,9 @@ Name: "{autoprograms}\OpenChatMix"; Filename: "{app}\OpenChatMix.exe"
 Name: "{autodesktop}\OpenChatMix"; Filename: "{app}\OpenChatMix.exe"; Tasks: desktopicon
 
 [Run]
+; Installazione per tutti gli utenti: chi installa puo' scrivere in questa cartella, cosi' l'aggiornamento integrato
+; (src\updater.cpp) non chiede i diritti di amministratore. Solo il suo account, non tutti gli utenti del PC.
+Filename: "{sys}\icacls.exe"; Parameters: """{app}"" /grant ""{%USERDOMAIN}\{username}:(OI)(CI)M"" /Q"; Flags: runhidden; Check: IsAdminInstallMode
 Filename: "{app}\OpenChatMix.exe"; Description: "{cm:LaunchProgram,OpenChatMix}"; Flags: nowait postinstall skipifsilent runasoriginaluser
 
 [UninstallDelete]

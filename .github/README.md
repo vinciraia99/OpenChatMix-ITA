@@ -77,6 +77,10 @@ Poi:
 I file non sono firmati digitalmente, quindi SmartScreen può chiedere conferma (*Ulteriori informazioni → Esegui
 comunque*). Puoi confrontare `Get-FileHash` con `SHA256SUMS.txt` della stessa release.
 
+Il setup può installare solo per te oppure per tutti gli utenti, in `C:\Program Files`. Nel secondo caso Windows chiede i
+diritti di amministratore una volta, durante l'installazione; il setup dà poi al tuo account il permesso di scrivere nella
+cartella di OpenChatMix, così gli aggiornamenti dall'app non li chiedono più.
+
 Se usavi già OpenChatMix, le impostazioni restano, lingua compresa: per passare all'italiano vai in
 *Settings → General → Language*. La disinstallazione non cancella le impostazioni in `%APPDATA%`.
 

@@ -59,17 +59,27 @@ jobs:
         env:
           VERSION: ${{ steps.build.outputs.version }}
         run: |
-          $folder = "$env:RUNNER_TEMP\OpenChatMix"
-          $install = Start-Process "dist\OpenChatMix-$env:VERSION-Setup.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/CURRENTUSER', '/COMPONENTS=app,infoscreen,mqtt', "/DIR=$folder" -Wait -PassThru
-          if ($install.ExitCode -ne 0) { throw "Il setup e' terminato con codice $($install.ExitCode)." }
-          foreach ($file in 'OpenChatMix.exe', 'OpenChatMix-InfoScreen.exe', 'OpenChatMix-MQTT.exe') {
-            if (-not (Test-Path "$folder\$file")) { throw "$file non e' stato installato." }
+          foreach ($mode in 'CURRENTUSER', 'ALLUSERS') {
+            $folder = if ($mode -eq 'ALLUSERS') { "$env:ProgramFiles\OpenChatMix" } else { "$env:LOCALAPPDATA\Programs\OpenChatMix" }
+            $install = Start-Process "dist\OpenChatMix-$env:VERSION-Setup.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', "/$mode", '/COMPONENTS=app,infoscreen,mqtt' -Wait -PassThru
+            if ($install.ExitCode -ne 0) { throw "${mode}: il setup e' terminato con codice $($install.ExitCode)." }
+            foreach ($file in 'OpenChatMix.exe', 'OpenChatMix-InfoScreen.exe', 'OpenChatMix-MQTT.exe') {
+              if (-not (Test-Path "$folder\$file")) { throw "${mode}: $file non e' stato installato." }
+            }
+            $found = (Get-Item "$folder\OpenChatMix.exe").VersionInfo.FileVersion
+            if ($found -ne $env:VERSION) { throw "${mode}: versione installata inattesa: $found" }
+            # Senza questo permesso l'aggiornamento integrato chiederebbe i diritti di amministratore.
+            foreach ($path in $folder, "$folder\OpenChatMix.exe") {
+              $rules = (Get-Acl $path).Access | Where-Object { $_.IdentityReference -eq "$env:USERDOMAIN\$env:USERNAME" -and $_.AccessControlType -eq 'Allow' }
+              if (-not ($rules | Where-Object { $_.FileSystemRights.HasFlag([Security.AccessControl.FileSystemRights]::Modify) })) {
+                throw "${mode}: l'utente non puo' modificare $path."
+              }
+            }
+            Start-Process "$folder\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait
+            for ($i = 0; $i -lt 20 -and (Test-Path "$folder\OpenChatMix.exe"); ++$i) { Start-Sleep -Milliseconds 500 }
+            if (Test-Path "$folder\OpenChatMix.exe") { throw "${mode}: la disinstallazione non ha rimosso OpenChatMix.exe." }
+            Write-Host "${mode}: installazione, permessi e disinstallazione a posto."
           }
-          $found = (Get-Item "$folder\OpenChatMix.exe").VersionInfo.FileVersion
-          if ($found -ne $env:VERSION) { throw "Versione installata inattesa: $found" }
-          Start-Process "$folder\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait
-          for ($i = 0; $i -lt 20 -and (Test-Path "$folder\OpenChatMix.exe"); ++$i) { Start-Sleep -Milliseconds 500 }
-          if (Test-Path "$folder\OpenChatMix.exe") { throw 'La disinstallazione non ha rimosso OpenChatMix.exe.' }
 
       - uses: actions/upload-artifact@v7
         with:
