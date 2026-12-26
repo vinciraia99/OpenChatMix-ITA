@@ -22,7 +22,7 @@
 > italiano.** Il programma è opera di [Swiftlyx](https://github.com/Swiftlyx), che non è coinvolto in questa versione.
 > Rispetto all'originale, il fork:
 >
-> - aggiunge l'**italiano** all'app e ai componenti Info Screen e MQTT, e lo usa come lingua predefinita;
+> - usa l'**italiano** come lingua predefinita, con una traduzione propria dell'app;
 > - aggiunge un **setup** per installare e disinstallare il programma;
 > - aggiunge una **pipeline** GitHub Actions che compila l'exe e il setup e segue le release dell'originale;
 > - cerca gli **aggiornamenti** in questo repository, perché quelli originali sostituirebbero la versione italiana.
@@ -130,9 +130,10 @@ diventano `4.1.1-itafork.2`, `4.1.1-itafork.3` e così via.
 
 - Le modifiche del fork stanno quasi tutte in file separati, per ridurre i conflitti: `src/i18n_it.h` (testi italiani),
   `installer/`, le pipeline e i README in `.github/`.
-- I testi nuovi dell'originale compaiono in inglese finché non si traducono in `src/i18n_it.h`; la pipeline li elenca in un
-  avviso.
-- Se GitHub segnala conflitti, **non** scegliere *Discard commits*: cancellerebbe la traduzione. Vanno risolti a mano.
+- Dalla 4.2.0 anche l'originale ha l'italiano (`src/i18n_it.cpp`): i testi che mancano in `src/i18n_it.h`, compresi quelli
+  nuovi, usano la sua traduzione.
+- Se GitHub segnala conflitti, **non** scegliere *Discard commits*: cancellerebbe la traduzione. Avvia
+  invece [`sync.yml`](workflows/sync.yml), che li risolve da sola e rimette le modifiche del fork.
 
 ## Licenza e avvertenze
 

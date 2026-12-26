@@ -22,7 +22,7 @@
 > Italian.** The program is the work of [Swiftlyx](https://github.com/Swiftlyx), who is not involved in this version.
 > Compared with the original, the fork:
 >
-> - adds **Italian** to the app and to the Info Screen and MQTT add-ons, and uses it as the default language;
+> - uses **Italian** as the default language, with its own translation of the app;
 > - adds a **setup** to install and uninstall the program;
 > - adds a GitHub Actions **pipeline** that builds the executable and the setup, and follows the original's releases;
 > - looks for **updates** in this repository, because the original's would replace the Italian version.
@@ -131,9 +131,10 @@ the `-itafork` suffix, for example `4.1.1-itafork`; further releases of the same
 
 - To avoid conflicts, almost all of the fork's changes are in files of their own: `src/i18n_it.h` (Italian texts),
   `installer/`, the pipelines and the READMEs in `.github/`.
-- New texts from the original show in English until they are translated in `src/i18n_it.h`; the pipeline lists them in a
-  warning.
-- If GitHub reports conflicts, do **not** choose *Discard commits*: it would delete the translation. Resolve them by hand.
+- Since 4.2.0 the original has Italian too (`src/i18n_it.cpp`): texts missing from `src/i18n_it.h`, new ones included, use
+  its translation.
+- If GitHub reports conflicts, do **not** choose *Discard commits*: it would delete the translation. Run
+  [`sync.yml`](workflows/sync.yml) instead: it resolves them by itself and puts the fork's changes back.
 
 ## License and disclaimer
 

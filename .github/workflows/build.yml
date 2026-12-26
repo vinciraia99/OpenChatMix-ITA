@@ -35,16 +35,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Cerca testi non tradotti
-        shell: pwsh
-        run: |
-          $enum = [regex]::Match((Get-Content src/i18n.h -Raw), '(?s)enum class Text \{(.*?)\};').Groups[1].Value
-          $names = [regex]::Matches($enum, '(?m)^\s*(\w+),') | ForEach-Object { $_.Groups[1].Value } | Where-Object { $_ -ne 'Count' }
-          $italian = Get-Content src/i18n_it.h -Raw
-          $missing = @($names | Where-Object { $italian -notmatch "Text::$_," })
-          Write-Host "$($names.Count) testi, $($missing.Count) da tradurre."
-          if ($missing) { Write-Host "::warning file=src/i18n_it.h::Testi ancora in inglese: $($missing -join ', ')" }
-
       - name: Installa Inno Setup se manca
         shell: pwsh
         run: |

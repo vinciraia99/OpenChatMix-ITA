@@ -1,7 +1,8 @@
 #pragma once
 
 // The Italian texts of this fork, in a file of their own and keyed by name, so changes to the original project's
-// tables neither conflict with them nor shift them. A text missing here shows in English.
+// tables neither conflict with them nor shift them. A text missing here shows in the original's Italian (i18n_it.cpp):
+// remove an entry when the original changes what its text says.
 
 #include "i18n.h"
 
@@ -125,7 +126,6 @@ inline constexpr ItalianText kItalianTexts[] = {
     {Text::IdleChoose, L"Scegli"},
     {Text::IdleImageTitle, L"Scegli un'immagine o una GIF"},
     {Text::ImageFilter, L"Immagini"},
-    {Text::IdleHint, L"Viene mostrato sullo schermo del GameDAC quando non c'è audio, per evitare il burn-in dell'OLED. Un suono o la manopola del GameDAC riportano la schermata abituale."},
     {Text::IdleShowing, L"Ora sullo schermo"},
     {Text::RoutingManage, L"Cambia dispositivi con la modalità"},
     {Text::RoutingManageHint, L"Attiva i dispositivi Gioco e Chat e li rende predefiniti di Windows mentre la modalità è in funzione, poi li disattiva quando si ferma o OpenChatMix si chiude."},
@@ -381,8 +381,6 @@ inline constexpr ItalianText kItalianTexts[] = {
     {Text::CornerBottomLeft, L"In basso a sinistra"},
     {Text::CornerBottomRight, L"In basso a destra"},
     {Text::AddOns, L"Componenti di terze parti"},
-    {Text::AddOnsSummary, L"Programmi GameSense sullo schermo del GameDAC senza GG"},
-    {Text::AddOnsHint, L"I programmi creati per SteelSeries GameSense possono mostrare messaggi e altro sullo schermo del GameDAC tramite OpenChatMix mentre SteelSeries GG è chiuso. OpenChatMix non include programmi di questo tipo: ne aggiungi uno che hai già scegliendone il file, e OpenChatMix lo avvia e mostra ciò che invia."},
     {Text::AddOnsGgHint, L"SteelSeries GG è in esecuzione, quindi mostra da sé questi programmi. I componenti si avviano quando GG viene chiuso dalla sua icona nell'area di notifica."},
     {Text::AddOnsNoDisplayHint, L"I componenti richiedono una cuffia con schermo, come Arctis Nova Pro."},
     {Text::AddOnMissing, L"File non trovato"},
@@ -401,7 +399,6 @@ inline constexpr ItalianText kItalianTexts[] = {
     {Text::CardJoins, L"Entra nel canale"},
     {Text::CardLeaves, L"Esce dal canale"},
     {Text::AddOnEvents, L"Eventi"},
-    {Text::AddOnEventsHint, L"Cosa mostra ogni evento di Discord sullo schermo del GameDAC, come in SteelSeries GG."},
     {Text::EventMessage, L"Messaggio"},
     {Text::EventVoiceActivity, L"Qualcuno parla"},
     {Text::EventYourVoice, L"Tu parli"},
@@ -442,12 +439,10 @@ inline constexpr ItalianText kItalianTexts[] = {
     {Text::AddOnImageHint, L"Un'immagine o una GIF, in bianco e nero su tutto lo schermo."},
     {Text::AddOnRemoveDisplay, L"Rimuovi schermata"},
     {Text::PreviewTitle, L"Alex (#generale)"},
-    {Text::PreviewMessage, L"Ecco come appare un messaggio sul GameDAC."},
     {Text::PreviewUser, L"Alex"},
     {Text::PreviewChannel, L"Generale"},
     {Text::Visualizer, L"Visualizzatore"},
     {Text::VisualizerShow, L"Mostra durante la riproduzione"},
-    {Text::VisualizerHint, L"Barre che seguono il suono riempiono tutto lo schermo del GameDAC, come un equalizzatore. Girando la manopola torna per un momento la schermata abituale; le schermate dei componenti, come i messaggi di Discord, compaiono sopra."},
     {Text::VisualizerFor, L"Mostra per"},
     {Text::VisualizerMedia, L"Musica e video"},
     {Text::VisualizerSound, L"Qualsiasi suono"},
@@ -475,7 +470,6 @@ inline constexpr ItalianText kItalianTexts[] = {
     {Text::MicProcessingOff, L"L'elaborazione del microfono è disattivata"},
     {Text::EqExperimental, L"Sperimentale su queste cuffie: se il suono non cambia, segnalalo su GitHub."},
     {Text::DeepFilterReduction, L"Riduzione massima del rumore"},
-    {Text::DeepFilterReductionHint, L"Valori più bassi lasciano un po' di ambiente e suonano più naturali; Illimitata rimuove tutto il rumore possibile. DeepFilterNet aggiunge circa 20 ms."},
     {Text::DeepFilterUnlimited, L"Illimitata"},
     {Text::DeepFilterPostFilter, L"Post-filtro"},
     {Text::DeepFilterPostFilterHint, L"Rimuove un altro po' del rumore rimasto tra le parole; la voce può risultare leggermente più sottile."},
@@ -484,7 +478,6 @@ inline constexpr ItalianText kItalianTexts[] = {
     {Text::ChannelPluginsHint, L"Gli effetti VST 2 e VST 3 agiscono su questo canale prima del suo volume, dall'alto in basso; fai clic su un plugin per aprirne la finestra."},
     {Text::ChatPluginsHint, L"Per togliere il rumore dalle voci degli altri, aggiungi DeepFilterNet-OpenChatMix.dll dalle release del progetto originale OpenChatMix su GitHub."},
     {Text::PluginsLatency, L"Latenza dei plugin"},
-    {Text::DeepFilterChannelHint, L"Valori più bassi lasciano un po' di ambiente e suonano più naturali; Illimitata rimuove tutto il rumore possibile. Su un canale DeepFilterNet filtra il mix di entrambi i lati e aggiunge circa 30 ms."},
     {Text::SidetoneBoomMic, L"Ritorno voce, mic ad asta"},
     {Text::SidetoneOnEarMic, L"Ritorno voce, mic integrato"},
     {Text::NoiseControl, L"Controllo del rumore"},
@@ -607,7 +600,6 @@ inline constexpr ItalianText kItalianTexts[] = {
     {Text::AddOnNoAnswer, L"Il componente non ha risposto."},
     {Text::IdleWhileSound, L"Mantieni attivo durante la riproduzione"},
     {Text::IdleWhileSoundHint, L"Il suono non blocca il salvaschermo. Il visualizzatore, se attivo, ha comunque la precedenza durante la riproduzione."},
-    {Text::IdleHintWhileSound, L"Viene mostrato sullo schermo del GameDAC anche mentre c'è audio, per evitare il burn-in dell'OLED. La manopola del GameDAC o una modifica in OpenChatMix riportano la schermata abituale finché non passa di nuovo l'attesa."},
     {Text::NoiseButton, L"Pulsante, pressione singola"},
     {Text::NoiseButtonHeadset, L"ANC on/off"},
     {Text::NoiseButtonTransparency, L"Trasparenza on/off"},

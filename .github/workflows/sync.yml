@@ -1,5 +1,6 @@
 # Quando Swiftlyx/OpenChatMix pubblica una nuova release, la unisce a main e avvia build.yml, che pubblica exe e setup.
-# Se l'unione va in conflitto o la compilazione fallisce, apre una segnalazione assegnata al proprietario del fork.
+# I conflitti li risolve da solo .github/sync/merge.py. Se una modifica del fork non si puo' piu' rimettere o la
+# compilazione fallisce, apre una segnalazione assegnata al proprietario del fork.
 name: Sincronizza con l'originale
 
 on:
@@ -50,7 +51,7 @@ jobs:
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git merge --no-ff -m "Sincronizza con $UPSTREAM $tag" FETCH_HEAD
+          python3 .github/sync/merge.py "Sincronizza con $UPSTREAM $tag"
           git push origin HEAD:main
           echo "build=true" >> "$GITHUB_OUTPUT"
 
@@ -76,4 +77,4 @@ jobs:
           title="Sincronizzazione con l'originale non riuscita: ${TAG:-release sconosciuta}"
           if gh issue list --state open --limit 100 --json title --jq '.[].title' | grep -qxF "$title"; then exit 0; fi
           gh issue create --title "$title" --assignee "$GITHUB_REPOSITORY_OWNER" \
-            --body "L'unione è andata in conflitto oppure la compilazione è fallita, quindi non è stata pubblicata una nuova versione. Dettagli: $RUN_URL"
+            --body "Una modifica del fork non si applica più al codice dell'originale oppure la compilazione è fallita, quindi non è stata pubblicata una nuova versione. Dettagli: $RUN_URL"
