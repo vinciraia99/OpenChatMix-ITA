@@ -35,13 +35,13 @@ abbassa, dall'altra il contrario. OpenChatMix lo porta su qualsiasi cuffia o alt
 del mouse, pannello nell'area di notifica o una finestra propria.
 
 <p align="center">
-  <img src="../docs/screenshots/mixer.png" width="260" alt="Pannello del mixer">
+  <img src="images/mixer-it.png" width="260" alt="Pannello del mixer">
   &nbsp;
-  <img src="../docs/screenshots/headset.png" width="260" alt="Impostazioni delle cuffie">
+  <img src="images/headset-it.png" width="260" alt="Impostazioni delle cuffie">
   &nbsp;
-  <img src="../docs/screenshots/equalizer.png" width="260" alt="Equalizzatore">
+  <img src="images/settings-it.png" width="260" alt="Impostazioni">
 </p>
-<p align="center"><sub>Le immagini vengono dal progetto originale e mostrano l'interfaccia in inglese.</sub></p>
+<p align="center"><sub>Le immagini mostrano le cuffie simulate dell'anteprima dell'app.</sub></p>
 
 ## Funzioni principali
 
@@ -66,6 +66,13 @@ Serve Windows 10 o 11 a 64 bit. Dalla pagina [Releases](https://github.com/vinci
 | `OpenChatMix-<versione>-Setup.exe` | **Consigliato.** Installa il programma, senza diritti di amministratore, con i componenti facoltativi e il disinstallatore |
 | `OpenChatMix.exe` | Versione portatile: si avvia senza installazione |
 | `OpenChatMix-<versione>-win-x64.zip` | Versione portatile con README e licenze |
+
+Il setup è in **italiano, inglese e ucraino**: la lingua si sceglie all'avvio.
+
+<p align="center">
+  <img src="images/setup-components-it.png" width="49%" alt="Setup: scelta dei componenti">
+  <img src="images/setup-done-it.png" width="49%" alt="Setup: installazione completata">
+</p>
 
 Poi:
 

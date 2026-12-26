@@ -35,13 +35,13 @@ OpenChatMix дає це будь-яким навушникам чи колонк
 вікном.
 
 <p align="center">
-  <img src="../docs/screenshots/mixer.png" width="260" alt="Панель мікшера">
+  <img src="images/mixer-uk.png" width="260" alt="Панель мікшера">
   &nbsp;
-  <img src="../docs/screenshots/headset.png" width="260" alt="Налаштування гарнітури">
+  <img src="images/headset-uk.png" width="260" alt="Налаштування гарнітури">
   &nbsp;
-  <img src="../docs/screenshots/equalizer.png" width="260" alt="Еквалайзер">
+  <img src="images/settings-uk.png" width="260" alt="Налаштування">
 </p>
-<p align="center"><sub>Зображення взято з оригінального проєкту, інтерфейс на них англійською.</sub></p>
+<p align="center"><sub>На зображеннях показано змодельовану гарнітуру з перегляду програми.</sub></p>
 
 ## Основні можливості
 
@@ -65,6 +65,13 @@ OpenChatMix дає це будь-яким навушникам чи колонк
 | `OpenChatMix-<версія>-Setup.exe` | **Рекомендовано.** Встановлює програму без прав адміністратора, з необов'язковими доповненнями й засобом видалення |
 | `OpenChatMix.exe` | Портативна версія: працює без встановлення |
 | `OpenChatMix-<версія>-win-x64.zip` | Портативна версія з файлами README і ліцензіями |
+
+Інсталятор доступний **українською, англійською та італійською**: мову можна вибрати під час запуску.
+
+<p align="center">
+  <img src="images/setup-components-uk.png" width="49%" alt="Інсталятор: вибір компонентів">
+  <img src="images/setup-done-uk.png" width="49%" alt="Інсталятор: встановлення завершено">
+</p>
 
 Далі:
 

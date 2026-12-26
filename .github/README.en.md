@@ -35,13 +35,13 @@ quieter, turn it the other way for the opposite. OpenChatMix brings that to any 
 mouse wheel, a tray panel or a window of its own.
 
 <p align="center">
-  <img src="../docs/screenshots/mixer.png" width="260" alt="Mixer panel">
+  <img src="images/mixer-en.png" width="260" alt="Mixer panel">
   &nbsp;
-  <img src="../docs/screenshots/headset.png" width="260" alt="Headset settings">
+  <img src="images/headset-en.png" width="260" alt="Headset settings">
   &nbsp;
-  <img src="../docs/screenshots/equalizer.png" width="260" alt="Equalizer">
+  <img src="images/settings-en.png" width="260" alt="Settings">
 </p>
-<p align="center"><sub>The pictures come from the original project.</sub></p>
+<p align="center"><sub>The pictures show the simulated headset of the app's preview.</sub></p>
 
 ## Main features
 
@@ -65,6 +65,13 @@ You need 64-bit Windows 10 or 11. Download one of these files from the [Releases
 | `OpenChatMix-<version>-Setup.exe` | **Recommended.** Installs the program, without administrator rights, with the optional add-ons and an uninstaller |
 | `OpenChatMix.exe` | Portable version: runs without installation |
 | `OpenChatMix-<version>-win-x64.zip` | Portable version with the READMEs and licenses |
+
+The setup is available in **English, Italian and Ukrainian**: you choose the language when it starts.
+
+<p align="center">
+  <img src="images/setup-components-en.png" width="49%" alt="Setup: choice of components">
+  <img src="images/setup-done-en.png" width="49%" alt="Setup: installation completed">
+</p>
 
 Then:
 
