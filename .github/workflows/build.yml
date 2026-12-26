@@ -1,7 +1,8 @@
 # Compila OpenChatMix, i componenti e il setup.
 # - Push su main, compreso "Sync fork" dal progetto originale: pubblica anche una release con il nuovo setup.
 # - Pull request: compila soltanto; i file restano tra gli artifact dell'esecuzione.
-# La versione e' quella dell'originale piu' il numero dell'esecuzione, per esempio 4.1.1.7.
+# La versione e' quella dell'originale con "-itafork", per esempio 4.1.1-itafork; le release successive sulla stessa
+# versione diventano 4.1.1-itafork.2, .3 e cosi' via, altrimenti l'app non le riconoscerebbe come nuove.
 name: Build
 
 on:
@@ -49,8 +50,19 @@ jobs:
       - name: Compila e crea il setup
         id: build
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          ./installer/build.ps1 -ForkBuild ${{ github.run_number }}
+          $base = (Select-String -Path src/version.h -Pattern 'APP_VERSION_STRING "(.+)"').Matches[0].Groups[1].Value
+          $tags = gh api --paginate "repos/$env:GITHUB_REPOSITORY/releases" --jq '.[].tag_name'
+          if ($LASTEXITCODE -ne 0) { throw 'Elenco delle release non disponibile.' }
+          $last = 0
+          foreach ($tag in $tags) {
+            if ($tag -match "^v$([regex]::Escape($base))-itafork(?:\.(\d+))?$") {
+              $last = [Math]::Max($last, $(if ($Matches[1]) { [int]$Matches[1] } else { 1 }))
+            }
+          }
+          ./installer/build.ps1 -ForkRelease ($last + 1)
           $version = (Select-String -Path src/version.h -Pattern 'APP_VERSION_STRING "(.+)"').Matches[0].Groups[1].Value
           "version=$version" >> $env:GITHUB_OUTPUT
 
@@ -122,5 +134,5 @@ jobs:
           if gh release view "v$VERSION" > /dev/null 2>&1; then
             gh release upload "v$VERSION" dist/* --clobber
           else
-            gh release create "v$VERSION" dist/* --target "$GITHUB_SHA" --latest --title "OpenChatMix $VERSION (italiano)" --notes-file note.md
+            gh release create "v$VERSION" dist/* --target "$GITHUB_SHA" --latest --title "OpenChatMix $VERSION" --notes-file note.md
           fi

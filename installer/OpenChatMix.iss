@@ -1,19 +1,20 @@
 ; Installer di OpenChatMix (Inno Setup 6). Lo compila installer\build.ps1, che passa la versione:
-;   ISCC /DAppVersion=4.1.1.1 installer\OpenChatMix.iss
-#ifndef AppVersion
-  #error Passa la versione con /DAppVersion=x.y.z.n
+;   ISCC /DAppVersion=4.1.1-itafork /DFileVersion=4.1.1.1 installer\OpenChatMix.iss
+#if !defined(AppVersion) || !defined(FileVersion)
+  #error Passa la versione con /DAppVersion e /DFileVersion
 #endif
 
 [Setup]
 AppId={{6B0E2C1D-6E0B-4C57-9C35-3E0F5B7A9D42}
 AppName=OpenChatMix
 AppVersion={#AppVersion}
-AppVerName=OpenChatMix {#AppVersion} (italiano)
+AppVerName=OpenChatMix {#AppVersion}
 AppPublisher=vinciraia99 (fork italiano di Swiftlyx/OpenChatMix)
 AppPublisherURL=https://github.com/vinciraia99/OpenChatMix-ITA
 AppSupportURL=https://github.com/vinciraia99/OpenChatMix-ITA/issues
 AppUpdatesURL=https://github.com/vinciraia99/OpenChatMix-ITA/releases
-VersionInfoVersion={#AppVersion}
+VersionInfoVersion={#FileVersion}
+VersionInfoTextVersion={#AppVersion}
 ; Per utente, senza diritti di amministratore: cosi' anche gli aggiornamenti integrati non li chiedono.
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog commandline

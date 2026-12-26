@@ -9,6 +9,7 @@
 #include <cctype>
 #include <cwctype>
 #include <memory>
+#include <string_view>
 #include <thread>
 #include <vector>
 
@@ -130,7 +131,16 @@ std::vector<int> VersionParts(const std::wstring& version) {
         }
         start = end + 1;
     }
-    parts.resize(4, 0);  // The fourth part counts the releases of this fork.
+    parts.resize(3, 0);
+    // The releases of this fork: "4.1.1-itafork" is the first one on 4.1.1, "4.1.1-itafork.2" the second.
+    constexpr std::wstring_view kForkSuffix = L"-itafork";
+    const size_t fork = text.find(kForkSuffix);
+    if (fork == std::wstring::npos) {
+        parts.push_back(0);
+    } else {
+        const size_t number = std::min(fork + kForkSuffix.size() + 1, text.size());
+        parts.push_back(std::max(1, _wtoi(text.c_str() + number)));
+    }
     return parts;
 }
 

@@ -118,7 +118,8 @@ una volta al giorno. Se qualcosa va storto viene aperta una segnalazione.
 
 A ogni push su `main`, anche con il pulsante **Sync fork** di GitHub, la pipeline [`build.yml`](workflows/build.yml)
 ricompila tutto, prova a installare e disinstallare il setup e pubblica una nuova release. La versione è quella
-dell'originale più il numero dell'esecuzione, per esempio `4.1.1.7`.
+dell'originale con il suffisso `-itafork`, per esempio `4.1.1-itafork`; le release successive sulla stessa versione
+diventano `4.1.1-itafork.2`, `4.1.1-itafork.3` e così via.
 
 - Le modifiche del fork stanno quasi tutte in file separati, per ridurre i conflitti: `src/i18n_it.h` (testi italiani),
   `installer/`, `.github/workflows/build.yml` e questo README.
