@@ -3,14 +3,20 @@
 # - Pull request: compila soltanto; i file restano tra gli artifact dell'esecuzione.
 # La versione e' quella dell'originale con "-itafork", per esempio 4.1.1-itafork; le release successive sulla stessa
 # versione diventano 4.1.1-itafork.2, .3 e cosi' via, altrimenti l'app non le riconoscerebbe come nuove.
+# Avvio manuale con "stesso_numero": sostituisce i file dell'ultima release, senza numero nuovo ne' avviso nell'app.
 name: Build
 
 on:
   push:
     branches: [main]
-    paths-ignore: ['.github/README*.md', '.github/workflows/sync.yml']
+    paths-ignore: ['.github/README*.md', '.github/images/**', '.github/workflows/sync.yml']
   pull_request:
   workflow_dispatch:
+    inputs:
+      stesso_numero:
+        description: Sostituisci l'ultima release mantenendo il numero
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -52,6 +58,7 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          SAME_NUMBER: ${{ inputs.stesso_numero }}
         run: |
           $base = (Select-String -Path src/version.h -Pattern 'APP_VERSION_STRING "(.+)"').Matches[0].Groups[1].Value
           $tags = gh api --paginate "repos/$env:GITHUB_REPOSITORY/releases" --jq '.[].tag_name'
@@ -62,7 +69,8 @@ jobs:
               $last = [Math]::Max($last, $(if ($Matches[1]) { [int]$Matches[1] } else { 1 }))
             }
           }
-          ./installer/build.ps1 -ForkRelease ($last + 1)
+          $number = if ($env:SAME_NUMBER -eq 'true' -and $last -gt 0) { $last } else { $last + 1 }
+          ./installer/build.ps1 -ForkRelease $number
           $version = (Select-String -Path src/version.h -Pattern 'APP_VERSION_STRING "(.+)"').Matches[0].Groups[1].Value
           "version=$version" >> $env:GITHUB_OUTPUT
 
@@ -132,7 +140,9 @@ jobs:
           I file non sono firmati digitalmente: al primo avvio SmartScreen può chiedere conferma.
           NOTE
           if gh release view "v$VERSION" > /dev/null 2>&1; then
+            gh api -X PATCH "repos/$GH_REPO/git/refs/tags/v$VERSION" -f sha="$GITHUB_SHA" -F force=true --silent
             gh release upload "v$VERSION" dist/* --clobber
+            gh release edit "v$VERSION" --latest --notes-file note.md
           else
             gh release create "v$VERSION" dist/* --target "$GITHUB_SHA" --latest --title "OpenChatMix $VERSION" --notes-file note.md
           fi

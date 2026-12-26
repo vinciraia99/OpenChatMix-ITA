@@ -1,4 +1,4 @@
-; Installer di OpenChatMix (Inno Setup 6). Lo compila installer\build.ps1, che passa la versione:
+﻿; Installer di OpenChatMix (Inno Setup 6). Lo compila installer\build.ps1, che passa la versione:
 ;   ISCC /DAppVersion=4.1.1-itafork /DFileVersion=4.1.1.1 installer\OpenChatMix.iss
 #if !defined(AppVersion) || !defined(FileVersion)
   #error Passa la versione con /DAppVersion e /DFileVersion
@@ -37,6 +37,7 @@ OutputBaseFilename=OpenChatMix-{#AppVersion}-Setup
 [Languages]
 Name: "it"; MessagesFile: "compiler:Languages\Italian.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "uk"; MessagesFile: "compiler:Languages\Ukrainian.isl"
 
 [CustomMessages]
 it.CompApp=OpenChatMix
@@ -45,10 +46,19 @@ it.CompMqtt=MQTT: stato delle cuffie per Home Assistant
 en.CompApp=OpenChatMix
 en.CompInfoScreen=Info Screen: music, weather and sensors on the GameDAC screen
 en.CompMqtt=MQTT: the headset's status for Home Assistant
+uk.CompApp=OpenChatMix
+uk.CompInfoScreen=Info Screen: музика, погода й датчики на екрані GameDAC
+uk.CompMqtt=MQTT: стан гарнітури для Home Assistant
+it.TypeStandard=Installazione standard
+it.TypeCustom=Installazione personalizzata
+en.TypeStandard=Standard installation
+en.TypeCustom=Custom installation
+uk.TypeStandard=Стандартне встановлення
+uk.TypeCustom=Вибіркове встановлення
 
 [Types]
-Name: "standard"; Description: "Standard"
-Name: "custom"; Description: "Custom"; Flags: iscustom
+Name: "standard"; Description: "{cm:TypeStandard}"
+Name: "custom"; Description: "{cm:TypeCustom}"; Flags: iscustom
 
 [Components]
 Name: "app"; Description: "{cm:CompApp}"; Types: standard custom; Flags: fixed
