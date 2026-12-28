@@ -134,9 +134,8 @@ Before every release the files go through Microsoft Defender and, when configure
 notes. These are automatic checks: they lower the risk but do not guarantee that a file is safe.
 
 On every push to `main`, GitHub's **Sync fork** button included, the [`build.yml`](workflows/build.yml) pipeline rebuilds
-everything, tries installing and uninstalling the setup, and publishes a new release. The version is the original's with
-the `-itafork` suffix, for example `4.1.1-itafork`; further releases of the same version become `4.1.1-itafork.2`,
-`4.1.1-itafork.3` and so on.
+everything, tries installing and uninstalling the setup, and publishes a new release. The version is the
+original's; if that version already has a release, its files are replaced.
 
 - To avoid conflicts, almost all of the fork's changes are in files of their own: `src/i18n_it.h` (Italian texts),
   `installer/`, the pipelines and the READMEs in `.github/`.

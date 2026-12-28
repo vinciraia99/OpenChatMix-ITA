@@ -46,20 +46,6 @@ Language g_language = Language::Italian;
     }
 ''', True),
     ('src/updater.h', 'L"vinciraia99/OpenChatMix-ITA"', 'L"Swiftlyx/OpenChatMix"', 'L"vinciraia99/OpenChatMix-ITA"', True),
-    ('src/updater.cpp', '#include <string_view>', '#include <thread>\n', '#include <string_view>\n#include <thread>\n', True),
-    ('src/updater.cpp', 'kForkSuffix = L"-itafork"', '    parts.resize(3, 0);\n    return parts;\n',
-     '''    parts.resize(3, 0);
-    // The releases of this fork: "4.1.1-itafork" is the first one on 4.1.1, "4.1.1-itafork.2" the second.
-    constexpr std::wstring_view kForkSuffix = L"-itafork";
-    const size_t fork = text.find(kForkSuffix);
-    if (fork == std::wstring::npos) {
-        parts.push_back(0);
-    } else {
-        const size_t number = std::min(fork + kForkSuffix.size() + 1, text.size());
-        parts.push_back(std::max(1, _wtoi(text.c_str() + number)));
-    }
-    return parts;
-''', True),
     ('tools/infoscreen/main.cpp', 'Info Screen è un componente', ': L"OpenChatMix Info Screen is an add-on',
      ''': PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_ITALIAN
                         ? L"OpenChatMix Info Screen è un componente per OpenChatMix.\\n\\nAggiungilo in OpenChatMix: "

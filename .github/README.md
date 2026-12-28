@@ -134,8 +134,7 @@ release. Sono controlli automatici: riducono i rischi, ma non garantiscono che u
 
 A ogni push su `main`, anche con il pulsante **Sync fork** di GitHub, la pipeline [`build.yml`](workflows/build.yml)
 ricompila tutto, prova a installare e disinstallare il setup e pubblica una nuova release. La versione è quella
-dell'originale con il suffisso `-itafork`, per esempio `4.1.1-itafork`; le release successive sulla stessa versione
-diventano `4.1.1-itafork.2`, `4.1.1-itafork.3` e così via.
+dell'originale; se la release di quella versione esiste già, i suoi file vengono sostituiti.
 
 - Le modifiche del fork stanno quasi tutte in file separati, per ridurre i conflitti: `src/i18n_it.h` (testi italiani),
   `installer/`, le pipeline e i README in `.github/`.

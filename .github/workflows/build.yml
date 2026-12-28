@@ -1,11 +1,10 @@
 # Compila OpenChatMix, i componenti e il setup.
 # - Push su main, compreso "Sync fork" dal progetto originale: pubblica anche una release con il nuovo setup.
 # - Pull request: compila soltanto; i file restano tra gli artifact dell'esecuzione.
-# La versione e' quella dell'originale con "-itafork", per esempio 4.1.1-itafork; le release successive sulla stessa
-# versione diventano 4.1.1-itafork.2, .3 e cosi' via, altrimenti l'app non le riconoscerebbe come nuove.
+# La versione e' quella dell'originale, per esempio 4.2.2. Se la release di quella versione c'e' gia', i suoi file vengono
+# sostituiti: chi l'ha gia' installata non riceve avvisi fino alla versione successiva.
 # Prima della release i file passano da Microsoft Defender e, se c'e' il secret VT_API_KEY, da VirusTotal: se uno dei due
 # segnala qualcosa la release non esce.
-# Avvio manuale con "stesso_numero": sostituisce i file dell'ultima release, senza numero nuovo ne' avviso nell'app.
 name: Build
 
 on:
@@ -14,11 +13,6 @@ on:
     paths-ignore: ['.github/README*.md', '.github/images/**', '.github/workflows/sync.yml']
   pull_request:
   workflow_dispatch:
-    inputs:
-      stesso_numero:
-        description: Sostituisci l'ultima release mantenendo il numero
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -54,21 +48,8 @@ jobs:
       - name: Compila e crea il setup
         id: build
         shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SAME_NUMBER: ${{ inputs.stesso_numero }}
         run: |
-          $base = (Select-String -Path src/version.h -Pattern 'APP_VERSION_STRING "(.+)"').Matches[0].Groups[1].Value
-          $tags = gh api --paginate "repos/$env:GITHUB_REPOSITORY/releases" --jq '.[].tag_name'
-          if ($LASTEXITCODE -ne 0) { throw 'Elenco delle release non disponibile.' }
-          $last = 0
-          foreach ($tag in $tags) {
-            if ($tag -match "^v$([regex]::Escape($base))-itafork(?:\.(\d+))?$") {
-              $last = [Math]::Max($last, $(if ($Matches[1]) { [int]$Matches[1] } else { 1 }))
-            }
-          }
-          $number = if ($env:SAME_NUMBER -eq 'true' -and $last -gt 0) { $last } else { $last + 1 }
-          ./installer/build.ps1 -ForkRelease $number
+          ./installer/build.ps1
           $version = (Select-String -Path src/version.h -Pattern 'APP_VERSION_STRING "(.+)"').Matches[0].Groups[1].Value
           "version=$version" >> $env:GITHUB_OUTPUT
 
