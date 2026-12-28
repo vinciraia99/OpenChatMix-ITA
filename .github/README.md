@@ -77,9 +77,18 @@ Serve Windows 10 o 11 a 64 bit. Dalla pagina [Releases](https://github.com/vinci
 Il setup è in **italiano, inglese e ucraino**: la lingua si sceglie all'avvio.
 
 <p align="center">
-  <img src="images/setup-components-it.png" width="49%" alt="Setup: scelta dei componenti">
-  <img src="images/setup-done-it.png" width="49%" alt="Setup: installazione completata">
+  <img src="images/setup-components-it.png" width="32%" alt="Setup: scelta dei componenti">
+  <img src="images/setup-options-it.png" width="32%" alt="Setup: rimozione facoltativa di SteelSeries GG">
+  <img src="images/setup-done-it.png" width="32%" alt="Setup: installazione completata">
 </p>
+
+Se SteelSeries GG è installato, il setup propone anche di **rimuoverlo**: la casella è facoltativa e disattivata. Se la
+scegli, alla fine si apre il disinstallatore ufficiale di SteelSeries, dove confermi tu. Tieni GG se ti serve per altri
+dispositivi SteelSeries o per aggiornare il firmware.
+
+L'**equalizzatore** è già nell'app. Quello di Gioco e Chat usa la modalità dispositivi virtuali, che richiede due
+[cavi audio virtuali](../README.md#virtual-device-mode); l'elaborazione del microfono ne richiede uno. La licenza di VB-CABLE
+non permette di installarli da un altro setup, quindi l'ultima pagina può aprire il [sito ufficiale](https://vb-audio.com/Cable/).
 
 Poi:
 

@@ -76,9 +76,18 @@ You need 64-bit Windows 10 or 11. Download one of these files from the [Releases
 The setup is available in **English, Italian and Ukrainian**: you choose the language when it starts.
 
 <p align="center">
-  <img src="images/setup-components-en.png" width="49%" alt="Setup: choice of components">
-  <img src="images/setup-done-en.png" width="49%" alt="Setup: installation completed">
+  <img src="images/setup-components-en.png" width="32%" alt="Setup: choice of components">
+  <img src="images/setup-options-en.png" width="32%" alt="Setup: optional removal of SteelSeries GG">
+  <img src="images/setup-done-en.png" width="32%" alt="Setup: installation completed">
 </p>
+
+If SteelSeries GG is installed, the setup also offers to **remove it**: the box is optional and off by default. If you tick
+it, SteelSeries's own uninstaller opens at the end and you confirm there. Keep GG if you need it for other SteelSeries
+devices or for firmware updates.
+
+The **equalizer** is already in the app. The Game and Chat ones use virtual device mode, which needs two
+[virtual audio cables](../README.md#virtual-device-mode); processing the microphone needs one. VB-CABLE's license does not
+allow another setup to install it, so the last page can open the [official website](https://vb-audio.com/Cable/) instead.
 
 Then:
 
