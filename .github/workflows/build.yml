@@ -98,6 +98,35 @@ jobs:
             Write-Host "${mode}: installazione, permessi e disinstallazione a posto."
           }
 
+      # Al posto di SteelSeries GG c'e' un finto disinstallatore, registrato come il suo, che lascia un file quando parte.
+      - name: Prova l'opzione per rimuovere SteelSeries GG
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          $key = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\SteelSeries GG'
+          $folder = "$env:ProgramFiles\Prova GG"
+          $mark = "$env:RUNNER_TEMP\gg-avviato.txt"
+          New-Item -ItemType Directory -Force $folder | Out-Null
+          Set-Content "$folder\uninst.cmd" "@echo avviato> `"$mark`"" -Encoding ascii
+          function Test-Setup([string]$Name, [string[]]$Options, [bool]$Expected) {
+            Remove-Item $mark -ErrorAction SilentlyContinue
+            $setup = Start-Process "dist\OpenChatMix-$env:VERSION-Setup.exe" -ArgumentList (@('/VERYSILENT', '/SUPPRESSMSGBOXES', '/CURRENTUSER') + $Options) -Wait -PassThru
+            if ($setup.ExitCode -ne 0) { throw "${Name}: codice $($setup.ExitCode)." }
+            for ($i = 0; $i -lt 10 -and -not (Test-Path $mark); ++$i) { Start-Sleep -Milliseconds 500 }
+            if ((Test-Path $mark) -ne $Expected) { throw "${Name}: disinstallatore avviato = $(Test-Path $mark), atteso $Expected." }
+            Write-Host "${Name}: a posto."
+          }
+          Test-Setup 'GG assente' '/TASKS=steelseries' $false
+          New-Item $key -Force | Out-Null
+          foreach ($command in "$folder\uninst.cmd", "`"$folder\uninst.cmd`"") {
+            Set-ItemProperty $key UninstallString $command
+            Test-Setup 'GG presente, opzione scelta' '/TASKS=steelseries' $true
+          }
+          Test-Setup 'GG presente, opzione non scelta' @() $false
+          Remove-Item $key, $folder -Recurse -Force
+          Start-Process "$env:LOCALAPPDATA\Programs\OpenChatMix\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait
+
       - uses: actions/upload-artifact@v7
         with:
           name: OpenChatMix-${{ steps.build.outputs.version }}
@@ -180,7 +209,8 @@ jobs:
           cat scansione.md >> note.md
           mv antivirus.json dist/  # Lo legge il badge dei README.
           if gh release view "v$VERSION" > /dev/null 2>&1; then
-            gh api -X PATCH "repos/$GH_REPO/git/refs/tags/v$VERSION" -f sha="$GITHUB_SHA" -F force=true --silent
+            gh api -X PATCH "repos/$GH_REPO/git/refs/tags/v$VERSION" -f sha="$GITHUB_SHA" -F force=true --silent ||
+              echo "::warning::Tag non spostato: main e' andato avanti durante la pubblicazione."
             gh release upload "v$VERSION" dist/* --clobber
             gh release edit "v$VERSION" --latest --notes-file note.md
           else

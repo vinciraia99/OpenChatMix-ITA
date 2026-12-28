@@ -20,6 +20,8 @@ PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog commandline
 DefaultDirName={autopf}\OpenChatMix
 DisableProgramGroupPage=yes
+; Le opzioni non si ricordano: la rimozione di SteelSeries GG non deve riproporsi gia' attiva a ogni aggiornamento.
+UsePreviousTasks=no
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
@@ -49,6 +51,19 @@ en.CompMqtt=MQTT: the headset's status for Home Assistant
 uk.CompApp=OpenChatMix
 uk.CompInfoScreen=Info Screen: музика, погода й датчики на екрані GameDAC
 uk.CompMqtt=MQTT: стан гарнітури для Home Assistant
+it.GgGroup=SteelSeries GG:
+it.Gg=Rimuovi SteelSeries GG con il suo disinstallatore (si apre alla fine e chiede conferma)
+it.GgFailed=OpenChatMix è installato, ma il disinstallatore di SteelSeries GG non si è aperto.%n%nPuoi rimuoverlo da Impostazioni > App > App installate.
+en.GgGroup=SteelSeries GG:
+en.Gg=Remove SteelSeries GG with its own uninstaller (opens at the end and asks to confirm)
+en.GgFailed=OpenChatMix is installed, but the SteelSeries GG uninstaller did not open.%n%nYou can remove it from Settings > Apps > Installed apps.
+uk.GgGroup=SteelSeries GG:
+uk.Gg=Видалити SteelSeries GG його власним деінсталятором (відкриється в кінці й запитає підтвердження)
+uk.GgFailed=OpenChatMix встановлено, але деінсталятор SteelSeries GG не відкрився.%n%nЙого можна видалити в Параметри > Програми > Інстальовані програми.
+; I cavi si scaricano dal sito: la licenza di VB-CABLE non permette di installarli da un altro setup.
+it.Cables=Apri il sito dei cavi audio virtuali (per l'equalizzatore di Gioco e Chat e per il microfono)
+en.Cables=Open the virtual audio cables website (for the Game and Chat equalizer and the microphone)
+uk.Cables=Відкрити сайт віртуальних аудіокабелів (для еквалайзера гри й чату та мікрофона)
 it.TypeStandard=Installazione standard
 it.TypeCustom=Installazione personalizzata
 en.TypeStandard=Standard installation
@@ -67,6 +82,7 @@ Name: "mqtt"; Description: "{cm:CompMqtt}"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+Name: "steelseries"; Description: "{cm:Gg}"; GroupDescription: "{cm:GgGroup}"; Flags: unchecked; Check: GgInstalled
 
 [Files]
 Source: "..\build\OpenChatMix.exe"; DestDir: "{app}"; Components: app; Flags: ignoreversion
@@ -84,6 +100,7 @@ Name: "{autodesktop}\OpenChatMix"; Filename: "{app}\OpenChatMix.exe"; Tasks: des
 ; (src\updater.cpp) non chiede i diritti di amministratore. Solo il suo account, non tutti gli utenti del PC.
 Filename: "{sys}\icacls.exe"; Parameters: """{app}"" /grant ""{%USERDOMAIN}\{username}:(OI)(CI)M"" /Q"; Flags: runhidden; Check: IsAdminInstallMode
 Filename: "{app}\OpenChatMix.exe"; Description: "{cm:LaunchProgram,OpenChatMix}"; Flags: nowait postinstall skipifsilent runasoriginaluser
+Filename: "https://vb-audio.com/Cable/"; Description: "{cm:Cables}"; Flags: nowait postinstall skipifsilent shellexec unchecked
 
 [UninstallDelete]
 ; Resti dell'aggiornamento integrato (src\updater.cpp).
@@ -93,6 +110,42 @@ Type: files; Name: "{app}\OpenChatMix.exe.new"
 [Code]
 const
   RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
+  GgKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\SteelSeries GG';
+
+{ Il disinstallatore ufficiale, dalla parte del registro scrivibile solo dagli amministratori; vuoto se GG non c'e'. }
+function GgUninstaller: String;
+begin
+  Result := '';
+  if not RegQueryStringValue(HKLM64, GgKey, 'UninstallString', Result) then
+    RegQueryStringValue(HKLM32, GgKey, 'UninstallString', Result);
+  Result := RemoveQuotes(Trim(Result));
+  if (Result <> '') and not FileExists(Result) then
+    Result := '';
+end;
+
+function GgInstalled: Boolean;
+begin
+  Result := GgUninstaller <> '';
+end;
+
+{ Dopo la pagina finale: si apre la finestra di SteelSeries, dove l'utente conferma o annulla. }
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Exe: String;
+  Code: Integer;
+begin
+  if (CurStep <> ssDone) or not WizardIsTaskSelected('steelseries') then
+    Exit;
+  Exe := GgUninstaller;
+  if Exe = '' then
+    Exit;
+  if ShellExec('', Exe, '', ExtractFileDir(Exe), SW_SHOWNORMAL, ewNoWait, Code) then
+    Log('SteelSeries GG: disinstallatore aperto')
+  else begin
+    Log('SteelSeries GG: ' + SysErrorMessage(Code));
+    SuppressibleMsgBox(CustomMessage('GgFailed'), mbError, MB_OK, IDOK);
+  end;
+end;
 
 { OpenChatMix si registra da solo per l'avvio con Windows: la voce va tolta, ma solo se punta a questa copia. }
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
