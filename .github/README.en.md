@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/vinciraia99/OpenChatMix-ITA/actions/workflows/build.yml"><img src="https://github.com/vinciraia99/OpenChatMix-ITA/actions/workflows/build.yml/badge.svg" alt="Build"></a>
+  <a href="https://github.com/vinciraia99/OpenChatMix-ITA/releases/latest"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fgithub.com%2Fvinciraia99%2FOpenChatMix-ITA%2Freleases%2Flatest%2Fdownload%2Fantivirus.json" alt="Antivirus: result for the latest release"></a>
 </p>
 
 <p align="center">
@@ -57,6 +58,12 @@ mouse wheel, a tray panel or a window of its own.
 The supported models and their status are listed under [Supported headsets](../README.md#supported-headsets).
 
 ## Installation
+
+> [!NOTE]
+> **Antivirus check:** every new release is scanned with Microsoft Defender and VirusTotal **before** it is published, and does
+> not come out if it fails. The badge shows the latest release's result and the most detections on one file: a few
+> statistical suspicions are common on unsigned executables. Full results are in the
+> [release](https://github.com/vinciraia99/OpenChatMix-ITA/releases/latest) notes. No antivirus can guarantee that a file is safe.
 
 You need 64-bit Windows 10 or 11. Download one of these files from the [Releases](https://github.com/vinciraia99/OpenChatMix-ITA/releases/latest) page:
 

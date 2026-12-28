@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/vinciraia99/OpenChatMix-ITA/actions/workflows/build.yml"><img src="https://github.com/vinciraia99/OpenChatMix-ITA/actions/workflows/build.yml/badge.svg" alt="Build"></a>
+  <a href="https://github.com/vinciraia99/OpenChatMix-ITA/releases/latest"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fgithub.com%2Fvinciraia99%2FOpenChatMix-ITA%2Freleases%2Flatest%2Fdownload%2Fantivirus.json" alt="Antivirus: esito dell'ultima release"></a>
 </p>
 
 <p align="center">
@@ -58,6 +59,12 @@ L'elenco dei modelli supportati e il loro stato sono in
 [Supported headsets](../README.md#supported-headsets) (in inglese).
 
 ## Installazione
+
+> [!NOTE]
+> **Controllo antivirus:** ogni nuova release viene controllata con Microsoft Defender e VirusTotal **prima** di essere pubblicata, e
+> se non supera il controllo non esce. Il badge indica l'esito dell'ultima release e il massimo di segnalazioni su un file:
+> qualche sospetto statistico è frequente sugli exe non firmati. I risultati completi sono nelle note della
+> [release](https://github.com/vinciraia99/OpenChatMix-ITA/releases/latest). Nessun antivirus può garantire che un file sia sicuro.
 
 Serve Windows 10 o 11 a 64 bit. Dalla pagina [Releases](https://github.com/vinciraia99/OpenChatMix-ITA/releases/latest) scarica uno di questi file:
 

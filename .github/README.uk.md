@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/vinciraia99/OpenChatMix-ITA/actions/workflows/build.yml"><img src="https://github.com/vinciraia99/OpenChatMix-ITA/actions/workflows/build.yml/badge.svg" alt="Build"></a>
+  <a href="https://github.com/vinciraia99/OpenChatMix-ITA/releases/latest"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fgithub.com%2Fvinciraia99%2FOpenChatMix-ITA%2Freleases%2Flatest%2Fdownload%2Fantivirus.json" alt="Антивірус: результат останнього релізу"></a>
 </p>
 
 <p align="center">
@@ -57,6 +58,12 @@ OpenChatMix дає це будь-яким навушникам чи колонк
 [Підтримувані гарнітури](../README.uk.md#підтримувані-гарнітури).
 
 ## Встановлення
+
+> [!NOTE]
+> **Антивірусна перевірка:** кожен новий реліз перевіряють Microsoft Defender і VirusTotal **до** публікації; якщо перевірку не
+> пройдено, реліз не виходить. Значок показує результат останнього релізу й найбільшу кількість спрацювань на один файл:
+> кілька статистичних підозр — звичне явище для непідписаних exe. Повні результати — в описі
+> [релізу](https://github.com/vinciraia99/OpenChatMix-ITA/releases/latest). Жоден антивірус не гарантує безпечність файлу.
 
 Потрібна 64-бітна Windows 10 або 11. Завантажте один із цих файлів зі сторінки [Releases](https://github.com/vinciraia99/OpenChatMix-ITA/releases/latest):
 
