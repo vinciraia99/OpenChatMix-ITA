@@ -678,4 +678,6 @@ inline constexpr ItalianText kItalianTexts[] = {
     {Text::MicAppToggle, L"Suono dell'app nel microfono"},
     {Text::MicAppUnavailable, L"Qui Windows non può registrare una singola app: serve Windows 10 versione 2004 o successiva."},
     {Text::DisplayExperimental, L"Sperimentale su questa base: il suo schermo viene disegnato come fa SteelSeries GG, ma il funzionamento non è ancora stato confermato su di essa. Se qualcosa non va, segnalalo su GitHub."},
+    {Text::ScreenTimeoutHint, L"È il timeout proprio della base. Mentre è in funzione il salvaschermo di OpenChatMix, la base non avvia il suo. Se Avvia dopo è più lungo di Timeout dello schermo, interviene prima la base."},
+    {Text::SurroundHint, L"Attiva e disattiva l'effetto DTS che SteelSeries GG installa in Windows e, insieme, l'icona sulla base. GG può restare chiuso; il profilo DTS si sceglie lì. Senza quell'effetto cambia solo l'icona."},
 };
