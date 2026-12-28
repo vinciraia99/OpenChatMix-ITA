@@ -1,8 +1,8 @@
 # Compila OpenChatMix, i componenti e il setup.
 # - Push su main, compreso "Sync fork" dal progetto originale: pubblica anche una release con il nuovo setup.
 # - Pull request: compila soltanto; i file restano tra gli artifact dell'esecuzione.
-# La versione e' quella dell'originale, per esempio 4.2.2. Se la release di quella versione c'e' gia', i suoi file vengono
-# sostituiti: chi l'ha gia' installata non riceve avvisi fino alla versione successiva.
+# La versione e' quella dell'originale con "-itafork", per esempio 4.2.2-itafork. Se quella release c'e' gia', i suoi file
+# vengono sostituiti: chi l'ha gia' installata non riceve avvisi fino alla versione successiva.
 # Prima della release i file passano da Microsoft Defender e, se c'e' il secret VT_API_KEY, da VirusTotal: se uno dei due
 # segnala qualcosa la release non esce.
 name: Build
@@ -49,7 +49,7 @@ jobs:
         id: build
         shell: pwsh
         run: |
-          ./installer/build.ps1
+          ./installer/build.ps1 -Fork
           $version = (Select-String -Path src/version.h -Pattern 'APP_VERSION_STRING "(.+)"').Matches[0].Groups[1].Value
           "version=$version" >> $env:GITHUB_OUTPUT
 

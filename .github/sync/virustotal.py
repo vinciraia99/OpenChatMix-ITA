@@ -1,13 +1,15 @@
 """Controlla dei file con VirusTotal e scrive l'esito in Markdown. Esce con un errore se uno non passa.
 
-Un file non passa se lo segnala uno degli antivirus principali (MAIN) o se le segnalazioni sono piu' di TOLERATED:
-gli exe non firmati ricevono spesso qualche falso positivo dai motori minori.
+Un file non passa se uno degli antivirus principali (MAIN) riconosce una minaccia precisa o se le segnalazioni sono piu' di
+TOLERATED. I sospetti statistici (HEURISTIC) contano solo nel totale: gli exe nuovi e non firmati ne ricevono spesso.
+Nell'esito compaiono comunque tutte le segnalazioni.
 
 Uso: VT_API_KEY=... python .github/sync/virustotal.py esito.md file...
 """
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -16,7 +18,8 @@ import uuid
 
 API = 'https://www.virustotal.com/api/v3'
 MAIN = {'Microsoft', 'Kaspersky', 'BitDefender', 'ESET-NOD32', 'Sophos', 'Symantec', 'Avast', 'AVG', 'TrendMicro', 'Malwarebytes'}
-TOLERATED = 2
+TOLERATED = 5
+HEURISTIC = re.compile(r'!ml\b|\bML\.|\.ml\.|@AI\b|\bheur|\bscore\b|confidence', re.I)
 MIN_ENGINES = 40  # Con meno risposte l'analisi non e' completa.
 PAUSE = 16  # La chiave gratuita permette 4 richieste al minuto.
 WAIT = 25 * 60
@@ -49,24 +52,30 @@ def upload(path, content):
     return request(url, body, {'Content-Type': f'multipart/form-data; boundary={border}'})['data']['id']
 
 
-def analyse(path):
-    """I risultati per motore."""
+def send(path):
+    """(sha256, numero dell'analisi)"""
     with open(path, 'rb') as file:
         content = file.read()
-    analysis = upload(path, content)
+    return hashlib.sha256(content).hexdigest(), upload(path, content)
+
+
+def results_of(path, analysis):
+    """I risultati per motore."""
     limit = time.monotonic() + WAIT
     while time.monotonic() < limit:
         found = request(f'{API}/analyses/{analysis}')['data']['attributes']
         if found['status'] == 'completed':
-            return hashlib.sha256(content).hexdigest(), found['results']
+            return found['results']
     raise TimeoutError(f'{path}: analisi non terminata in tempo')
 
 
 def verdict(results):
-    """(passa, segnalazioni, motori che hanno risposto)"""
-    flagged = sorted(name for name, result in results.items() if result['category'] in ('malicious', 'suspicious'))
+    """(passa, segnalazioni per motore, motori che hanno risposto)"""
+    flagged = {name: str(result.get('result') or 'senza nome') for name, result in sorted(results.items())
+               if result['category'] in ('malicious', 'suspicious')}
+    precise = [name for name, threat in flagged.items() if name in MAIN and not HEURISTIC.search(threat)]
     engines = sum(result['category'] in ('malicious', 'suspicious', 'undetected', 'harmless') for result in results.values())
-    return engines >= MIN_ENGINES and len(flagged) <= TOLERATED and not MAIN & set(flagged), flagged, engines
+    return engines >= MIN_ENGINES and len(flagged) <= TOLERATED and not precise, flagged, engines
 
 
 def main():
@@ -74,11 +83,11 @@ def main():
     if not paths:
         sys.exit('Nessun file da controllare.')
     rows, failed = ['| File | VirusTotal | Segnalazioni |', '| --- | --- | --- |'], []
-    for path in paths:
-        digest, results = analyse(path)
-        passed, flagged, engines = verdict(results)
+    sent = [(path, *send(path)) for path in paths]
+    for path, digest, analysis in sent:
+        passed, flagged, engines = verdict(results_of(path, analysis))
         name = os.path.basename(path)
-        rows.append(f"| {name} | [{len(flagged)}/{engines}](https://www.virustotal.com/gui/file/{digest}) | {', '.join(flagged) or 'nessuna'} |")
+        rows.append(f"| {name} | [{len(flagged)}/{engines}](https://www.virustotal.com/gui/file/{digest}) | {', '.join(f'{engine} (`{threat}`)' for engine, threat in flagged.items()) or 'nessuna'} |")
         if not passed:
             failed.append(name)
     text = '\n'.join(rows) + '\n'

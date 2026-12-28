@@ -136,7 +136,7 @@ notes. These are automatic checks: they lower the risk but do not guarantee that
 
 On every push to `main`, GitHub's **Sync fork** button included, the [`build.yml`](workflows/build.yml) pipeline rebuilds
 everything, tries installing and uninstalling the setup, and publishes a new release. The version is the
-original's; if that version already has a release, its files are replaced.
+original's with the `-itafork` suffix, for example `4.2.2-itafork`; if that version already has a release, its files are replaced.
 
 - To avoid conflicts, almost all of the fork's changes are in files of their own: `src/i18n_it.h` (Italian texts),
   `installer/`, the pipelines and the READMEs in `.github/`.

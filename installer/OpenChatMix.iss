@@ -1,5 +1,5 @@
 ﻿; Installer di OpenChatMix (Inno Setup 6). Lo compila installer\build.ps1, che passa la versione:
-;   ISCC /DAppVersion=4.2.2 /DFileVersion=4.2.2.0 installer\OpenChatMix.iss
+;   ISCC /DAppVersion=4.2.2-itafork /DFileVersion=4.2.2.0 installer\OpenChatMix.iss
 #if !defined(AppVersion) || !defined(FileVersion)
   #error Passa la versione con /DAppVersion e /DFileVersion
 #endif
