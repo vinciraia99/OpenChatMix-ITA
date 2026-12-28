@@ -3,10 +3,13 @@
 Un file in conflitto torna alla versione dell'originale; poi le modifiche del fork vengono rimesse da EDITS, se mancano.
 I file del fork (OWN) restano sempre i nostri. I testi italiani il cui inglese e' cambiato si tolgono da src/i18n_it.h:
 al loro posto l'app usa la traduzione dell'originale. Se una modifica indispensabile non trova piu' il suo punto nel
-codice, lo script esce con un errore e non crea il commit.
+codice prova a rimetterla lo strumento indicato da SYNC_TOOL_PATH; se non ci riesce, lo script esce con un errore e non crea il commit.
+Le pipeline e il resto di .github/ restano sempre quelli del fork, anche senza conflitti.
 
 Uso: python .github/sync/merge.py "messaggio del commit"
 """
+import json
+import os
 import re
 import subprocess
 import sys
@@ -108,6 +111,21 @@ def resolve_conflicts():
         print(f"Conflitto in {path}: tenuta la versione {'del fork' if own else original}.")
 
 
+def keep_pipelines():
+    """Un file nuovo dell'originale in .github/ potrebbe essere una pipeline che gira con i secret del fork."""
+    git('rm', '-r', '-q', '--cached', '--', '.github')
+    git('checkout', 'HEAD', '--', '.github')
+    git('clean', '-fdq', '--', '.github')
+
+
+def repaired(missing):
+    tool = os.environ.get('SYNC_TOOL_PATH')
+    if not tool:
+        return False
+    done = subprocess.run([sys.executable, tool, 'modifiche'], input=json.dumps(missing).encode(), capture_output=True)
+    return done.returncode == 0 and all(present in (read(path) or '') for path, present, *_ in missing)
+
+
 def apply_edits():
     missing = []
     for path, present, old, new, needed in EDITS:
@@ -118,14 +136,16 @@ def apply_edits():
         old, new = old.replace('\n', newline), new.replace('\n', newline)
         if text is None or text.count(old) != 1:
             if needed:
-                missing.append(f'{path}: {present}')
+                missing.append((path, present, old, new))
             else:
                 print(f'::warning file={path}::Testo italiano non rimesso: il codice dell\'originale e\' cambiato.')
             continue
         write(path, text.replace(old, new))
         print(f'Modifica del fork rimessa in {path}.')
     if missing:
-        sys.exit("Il codice dell'originale e' cambiato, queste modifiche del fork vanno riscritte in EDITS:\n" + '\n'.join(missing))
+        if not repaired(missing):
+            sys.exit("Il codice dell'originale e' cambiato, queste modifiche del fork vanno riscritte in EDITS:\n" +
+                     '\n'.join(f'{path}: {present}' for path, present, *_ in missing))
 
 
 def restore_banners():
@@ -181,6 +201,7 @@ def main():
     if git('rev-parse', '-q', '--verify', 'MERGE_HEAD', check=False) is None:
         sys.exit('Unione non iniziata.')
     resolve_conflicts()
+    keep_pipelines()
     apply_edits()
     restore_banners()
     drop_old_translations(base)
@@ -188,4 +209,5 @@ def main():
     git('commit', '-q', '-m', sys.argv[1])
 
 
-main()
+if __name__ == '__main__':
+    main()

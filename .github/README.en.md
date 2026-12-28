@@ -120,9 +120,18 @@ powershell -File installer\build.ps1    :: builds everything and puts the exe, z
 
 ## Syncing with the original
 
-Every 6 hours [`sync.yml`](workflows/sync.yml) checks whether the original has published a new release. If so, it merges it
-into this fork and publishes an updated executable and setup; the app offers them on its own, because it checks this
-repository's releases once a day. If something goes wrong, an issue is opened.
+Every 6 hours [`sync.yml`](workflows/sync.yml) checks whether the original has published a new release. If so:
+
+1. an automatic check reviews the changes: if it finds suspicious code, or is unavailable, nothing is merged;
+2. the changes are merged; the new texts are translated automatically and the setup is updated;
+3. the executables and the setup are built and scanned on a test branch; if the build fails, the pipeline tries to fix it;
+4. only if everything passes do the changes reach `main` and a new release comes out.
+
+The app offers it on its own, because it checks this repository's releases once a day. If something goes wrong, an issue is
+opened.
+
+Before every release the files go through Microsoft Defender and, when configured, VirusTotal: the result is in the release
+notes. These are automatic checks: they lower the risk but do not guarantee that a file is safe.
 
 On every push to `main`, GitHub's **Sync fork** button included, the [`build.yml`](workflows/build.yml) pipeline rebuilds
 everything, tries installing and uninstalling the setup, and publishes a new release. The version is the original's with

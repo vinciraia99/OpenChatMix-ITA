@@ -8,3 +8,4 @@ tools/icongen/obj/
 *.ilk
 OpenChatMix.ini
 OpenChatMix.log
+__pycache__/

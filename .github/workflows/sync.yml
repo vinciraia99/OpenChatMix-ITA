@@ -1,6 +1,10 @@
-# Quando Swiftlyx/OpenChatMix pubblica una nuova release, la unisce a main e avvia build.yml, che pubblica exe e setup.
-# I conflitti li risolve da solo .github/sync/merge.py. Se una modifica del fork non si puo' piu' rimettere o la
-# compilazione fallisce, apre una segnalazione assegnata al proprietario del fork.
+# Quando Swiftlyx/OpenChatMix pubblica una nuova release:
+# 1. un controllo automatico esamina la sicurezza delle modifiche: se non passano, o non e' disponibile, ci si ferma;
+# 2. merge.py le unisce e risolve i conflitti, poi si aggiornano i testi italiani e i componenti del setup;
+# 3. build.yml compila e controlla con gli antivirus su un ramo di prova; se la compilazione fallisce si prova a correggerla;
+# 4. se tutto passa va su main, dove build.yml ripete i controlli e pubblica exe e setup.
+# Se qualcosa va storto apre una segnalazione assegnata al proprietario del fork.
+# Secret: SYNC_TOOL, SYNC_KEY, SYNC_KEY_2 e VT_API_KEY.
 name: Sincronizza con l'originale
 
 on:
@@ -24,11 +28,13 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 300
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       UPSTREAM: Swiftlyx/OpenChatMix
+      CANDIDATE: sync-automatica
+      ISSUE_TITLE: "Sincronizzazione con l'originale non riuscita:"
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - uses: actions/checkout@v7
@@ -36,45 +42,116 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Unisci l'ultima release dell'originale
-        id: merge
+      - name: Cerca una nuova release dell'originale
+        id: novita
         env:
           REBUILD: ${{ inputs.ricompila }}
         run: |
           tag=$(gh api "repos/$UPSTREAM/releases/latest" --jq .tag_name)
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git fetch --no-tags "https://github.com/$UPSTREAM.git" "refs/tags/$tag"
           if git merge-base --is-ancestor FETCH_HEAD HEAD; then
             echo "$tag è già nel fork."
-            if [ "$REBUILD" = true ]; then echo "build=true" >> "$GITHUB_OUTPUT"; fi
+            if [ "$REBUILD" = true ]; then echo "lavora=true" >> "$GITHUB_OUTPUT"; fi
             exit 0
           fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          python3 .github/sync/merge.py "Sincronizza con $UPSTREAM $tag"
-          git push origin HEAD:main
-          echo "build=true" >> "$GITHUB_OUTPUT"
+          # Con una segnalazione aperta non si riprova ogni 6 ore: basta chiuderla o avviare la pipeline a mano.
+          if [ "$GITHUB_EVENT_NAME" = schedule ] &&
+             gh issue list --state open --limit 100 --json title --jq '.[].title' | grep -qxF "$ISSUE_TITLE $tag"; then
+            echo "$tag ha già una segnalazione aperta."
+            exit 0
+          fi
+          echo "lavora=true" >> "$GITHUB_OUTPUT"
+          echo "unisci=true" >> "$GITHUB_OUTPUT"
 
-      # Un push fatto con il token della pipeline non avvia altre pipeline: build.yml va avviata a mano.
-      - name: Compila e pubblica
-        if: steps.merge.outputs.build == 'true'
+      - name: Prepara
+        if: steps.novita.outputs.lavora == 'true'
+        env:
+          SYNC_TOOL: ${{ secrets.SYNC_TOOL }}
         run: |
-          last=$(gh run list --workflow build.yml --limit 1 --json databaseId --jq '.[0].databaseId // 0')
-          gh workflow run build.yml --ref main
-          for _ in $(seq 30); do
-            sleep 4
-            id=$(gh run list --workflow build.yml --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId // 0')
-            if [ "$id" -gt "$last" ]; then break; fi
-          done
-          if [ "$id" -le "$last" ]; then echo 'build.yml non è partita.'; exit 1; fi
-          gh run watch "$id" --exit-status --interval 15 > /dev/null
+          tool="$RUNNER_TEMP/tool.py"
+          echo "SYNC_TOOL_PATH=$tool" >> "$GITHUB_ENV"
+          printf %s "$SYNC_TOOL" | base64 -d | gunzip > "$tool"
+          python3 "$tool" prepara > /dev/null 2>&1 || echo '::warning::Preparazione non riuscita.'
+
+      - name: Controllo di sicurezza delle modifiche dell'originale
+        id: sicurezza
+        if: steps.novita.outputs.unisci == 'true'
+        env:
+          SYNC_KEY: ${{ secrets.SYNC_KEY }}
+        run: |
+          code=0
+          python3 "$SYNC_TOOL_PATH" controlla > /dev/null 2>&1 || code=$?
+          echo "codice=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: Unisci e traduci
+        if: steps.novita.outputs.lavora == 'true'
+        env:
+          SYNC_KEY: ${{ secrets.SYNC_KEY }}
+          SYNC_KEY_2: ${{ secrets.SYNC_KEY_2 }}
+          TAG: ${{ steps.novita.outputs.tag }}
+          MERGE: ${{ steps.novita.outputs.unisci }}
+        run: |
+          if [ "$MERGE" = true ]; then python3 .github/sync/merge.py "Sincronizza con $UPSTREAM $TAG"; fi
+          python3 "$SYNC_TOOL_PATH" traduci > /dev/null 2>&1 || echo '::warning::Testi non aggiornati.'
+          python3 "$SYNC_TOOL_PATH" componenti > /dev/null 2>&1 || echo '::warning::Componenti non aggiornati.'
+          git add src installer
+          if ! git diff --cached --quiet; then git commit -q -m "Traduzione e setup aggiornati per $TAG"; fi
+          git push --force origin "HEAD:refs/heads/$CANDIDATE"
+
+      # Su un ramo a parte build.yml compila e controlla senza pubblicare: su main arriva solo cio' che passa.
+      - name: Compila e controlla prima di main
+        id: prova
+        if: steps.novita.outputs.lavora == 'true'
+        continue-on-error: true
+        run: bash .github/sync/compila.sh "$CANDIDATE"
+
+      - name: Correggi la compilazione e riprova
+        if: steps.prova.outcome == 'failure'
+        env:
+          SYNC_KEY: ${{ secrets.SYNC_KEY }}
+          BUILD: ${{ steps.prova.outputs.id }}
+        run: |
+          # Si corregge solo la compilazione: un antivirus che segnala qualcosa ferma tutto.
+          step=$(gh run view "$BUILD" --json jobs --jq '[.jobs[].steps[] | select(.conclusion == "failure") | .name] | first // ""')
+          echo "Passaggio fallito: $step"
+          if [ "$step" != 'Compila e crea il setup' ]; then exit 1; fi
+          gh run view "$BUILD" --log-failed > "$RUNNER_TEMP/build.log"
+          python3 "$SYNC_TOOL_PATH" compilazione "$RUNNER_TEMP/build.log" > /dev/null 2>&1
+          git add src tools installer
+          git commit -q -m "Correzioni per compilare con le novità dell'originale"
+          git push --force origin "HEAD:refs/heads/$CANDIDATE"
+          bash .github/sync/compila.sh "$CANDIDATE"
+
+      - name: Pubblica su main
+        if: steps.novita.outputs.lavora == 'true'
+        run: |
+          git push origin HEAD:main
+          bash .github/sync/compila.sh main
+
+      - name: Togli il ramo di prova
+        if: always() && steps.novita.outputs.lavora == 'true'
+        run: git push origin --delete "$CANDIDATE" || true
 
       - name: Segnala il problema
         if: failure()
         env:
-          TAG: ${{ steps.merge.outputs.tag }}
+          TAG: ${{ steps.novita.outputs.tag }}
+          REVIEW: ${{ steps.sicurezza.outputs.codice }}
         run: |
-          title="Sincronizzazione con l'originale non riuscita: ${TAG:-release sconosciuta}"
+          title="$ISSUE_TITLE ${TAG:-release sconosciuta}"
+          reason="Una modifica del fork non si applica più, la compilazione è fallita oppure un antivirus segnala i file."
+          retry="Per riprovare chiudi questa segnalazione oppure avvia la pipeline a mano."
+          if [ "$REVIEW" = 2 ]; then
+            reason="Il controllo di sicurezza ha bloccato le modifiche dell'originale."
+          elif [ "$REVIEW" = 3 ]; then
+            title="Controllo di sicurezza non disponibile"
+            reason="Il controllo di sicurezza delle modifiche dell'originale non è stato eseguito: la chiave SYNC_KEY manca o è scaduta, oppure il servizio non risponde."
+            retry="La pipeline riprova da sola ogni 6 ore."
+          fi
           if gh issue list --state open --limit 100 --json title --jq '.[].title' | grep -qxF "$title"; then exit 0; fi
           gh issue create --title "$title" --assignee "$GITHUB_REPOSITORY_OWNER" \
-            --body "Una modifica del fork non si applica più al codice dell'originale oppure la compilazione è fallita, quindi non è stata pubblicata una nuova versione. Dettagli: $RUN_URL"
+            --body "$reason Non è stata pubblicata una nuova versione. $retry Dettagli: $RUN_URL"

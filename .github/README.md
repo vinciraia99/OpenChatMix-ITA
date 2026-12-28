@@ -119,9 +119,18 @@ powershell -File installer\build.ps1    :: compila tutto e crea in dist\ exe, zi
 
 ## Sincronizzazione con l'originale
 
-Ogni 6 ore [`sync.yml`](workflows/sync.yml) controlla se l'originale ha pubblicato una nuova release. Se c'è, la unisce a
-questo fork e pubblica exe e setup aggiornati; l'app li propone da sola, perché controlla le release di questo repository
-una volta al giorno. Se qualcosa va storto viene aperta una segnalazione.
+Ogni 6 ore [`sync.yml`](workflows/sync.yml) controlla se l'originale ha pubblicato una nuova release. Se c'è:
+
+1. un controllo automatico esamina le modifiche: se trova codice sospetto, o non è disponibile, non viene unito nulla;
+2. le modifiche vengono unite; i testi nuovi vengono tradotti in automatico e il setup aggiornato;
+3. exe e setup vengono compilati e controllati su un ramo di prova; se la compilazione fallisce, la pipeline prova a correggerla;
+4. solo se tutto passa le modifiche arrivano su `main` ed esce la nuova release.
+
+L'app la propone da sola, perché controlla le release di questo repository una volta al giorno. Se qualcosa va storto viene
+aperta una segnalazione.
+
+Prima di ogni release i file passano da Microsoft Defender e, se è configurato, da VirusTotal: l'esito è nelle note della
+release. Sono controlli automatici: riducono i rischi, ma non garantiscono che un file sia sicuro.
 
 A ogni push su `main`, anche con il pulsante **Sync fork** di GitHub, la pipeline [`build.yml`](workflows/build.yml)
 ricompila tutto, prova a installare e disinstallare il setup e pubblica una nuova release. La versione è quella
