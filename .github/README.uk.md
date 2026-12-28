@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/vinciraia99/OpenChatMix-ITA/actions/workflows/build.yml"><img src="https://github.com/vinciraia99/OpenChatMix-ITA/actions/workflows/build.yml/badge.svg" alt="Build"></a>
-  <a href="https://github.com/vinciraia99/OpenChatMix-ITA/releases/latest"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fgithub.com%2Fvinciraia99%2FOpenChatMix-ITA%2Freleases%2Flatest%2Fdownload%2Fantivirus.json" alt="Антивірус: результат останнього релізу"></a>
+  <a href="https://github.com/vinciraia99/OpenChatMix-ITA/releases/latest"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvinciraia99%2FOpenChatMix-ITA%2Fbadge%2Fantivirus.json" alt="Антивірус: результат останнього релізу"></a>
 </p>
 
 <p align="center">
