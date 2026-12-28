@@ -121,7 +121,8 @@ powershell -File installer\build.ps1    :: compila tutto e crea in dist\ exe, zi
 
 Ogni 6 ore [`sync.yml`](workflows/sync.yml) controlla se l'originale ha pubblicato una nuova release. Se c'è:
 
-1. un controllo automatico esamina le modifiche: se trova codice sospetto, o non è disponibile, non viene unito nulla;
+1. un controllo automatico esamina le modifiche: se trova codice sospetto non viene unito nulla; se non è disponibile restano gli
+   antivirus del punto 3;
 2. le modifiche vengono unite; i testi nuovi vengono tradotti in automatico e il setup aggiornato;
 3. exe e setup vengono compilati e controllati su un ramo di prova; se la compilazione fallisce, la pipeline prova a correggerla;
 4. solo se tutto passa le modifiche arrivano su `main` ed esce la nuova release.

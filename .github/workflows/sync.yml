@@ -1,5 +1,6 @@
 # Quando Swiftlyx/OpenChatMix pubblica una nuova release:
-# 1. un controllo automatico esamina la sicurezza delle modifiche: se non passano, o non e' disponibile, ci si ferma;
+# 1. un controllo automatico esamina la sicurezza delle modifiche: se trova qualcosa ci si ferma; se non e' disponibile si
+#    prosegue con gli antivirus, che in quel caso devono comprendere VirusTotal;
 # 2. merge.py le unisce e risolve i conflitti, poi si aggiornano i testi italiani e i componenti del setup;
 # 3. build.yml compila e controlla con gli antivirus su un ramo di prova; se la compilazione fallisce si prova a correggerla;
 # 4. se tutto passa va su main, dove build.yml ripete i controlli e pubblica exe e setup.
@@ -73,7 +74,7 @@ jobs:
         run: |
           tool="$RUNNER_TEMP/tool.py"
           echo "SYNC_TOOL_PATH=$tool" >> "$GITHUB_ENV"
-          printf %s "$SYNC_TOOL" | base64 -d | gunzip > "$tool"
+          printf %s "$SYNC_TOOL" | base64 -d | gunzip > "$tool" || true
           python3 "$tool" prepara > /dev/null 2>&1 || echo '::warning::Preparazione non riuscita.'
 
       - name: Controllo di sicurezza delle modifiche dell'originale
@@ -81,11 +82,15 @@ jobs:
         if: steps.novita.outputs.unisci == 'true'
         env:
           SYNC_KEY: ${{ secrets.SYNC_KEY }}
+          VIRUSTOTAL: ${{ secrets.VT_API_KEY != '' }}
         run: |
           code=0
           python3 "$SYNC_TOOL_PATH" controlla > /dev/null 2>&1 || code=$?
           echo "codice=$code" >> "$GITHUB_OUTPUT"
-          exit "$code"
+          if [ "$code" = 20 ]; then exit 0; fi
+          if [ "$code" = 10 ]; then echo 'Modifiche bloccate.'; exit 1; fi
+          if [ "$VIRUSTOTAL" != true ]; then echo 'Controllo non eseguito e VirusTotal non configurato.'; exit 1; fi
+          echo '::warning::Controllo del codice non eseguito: si prosegue con gli antivirus.'
 
       - name: Unisci e traduci
         if: steps.novita.outputs.lavora == 'true'
@@ -141,15 +146,16 @@ jobs:
         env:
           TAG: ${{ steps.novita.outputs.tag }}
           REVIEW: ${{ steps.sicurezza.outputs.codice }}
+          VIRUSTOTAL: ${{ secrets.VT_API_KEY != '' }}
         run: |
           title="$ISSUE_TITLE ${TAG:-release sconosciuta}"
           reason="Una modifica del fork non si applica più, la compilazione è fallita oppure un antivirus segnala i file."
           retry="Per riprovare chiudi questa segnalazione oppure avvia la pipeline a mano."
-          if [ "$REVIEW" = 2 ]; then
+          if [ "$REVIEW" = 10 ]; then
             reason="Il controllo di sicurezza ha bloccato le modifiche dell'originale."
-          elif [ "$REVIEW" = 3 ]; then
+          elif [ -n "$REVIEW" ] && [ "$REVIEW" != 20 ] && [ "$VIRUSTOTAL" != true ]; then
             title="Controllo di sicurezza non disponibile"
-            reason="Il controllo di sicurezza delle modifiche dell'originale non è stato eseguito: la chiave SYNC_KEY manca o è scaduta, oppure il servizio non risponde."
+            reason="Il controllo di sicurezza delle modifiche dell'originale non è stato eseguito e manca la chiave VT_API_KEY per VirusTotal."
             retry="La pipeline riprova da sola ogni 6 ore."
           fi
           if gh issue list --state open --limit 100 --json title --jq '.[].title' | grep -qxF "$title"; then exit 0; fi

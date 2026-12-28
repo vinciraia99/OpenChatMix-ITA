@@ -122,7 +122,8 @@ powershell -File installer\build.ps1    :: builds everything and puts the exe, z
 
 Every 6 hours [`sync.yml`](workflows/sync.yml) checks whether the original has published a new release. If so:
 
-1. an automatic check reviews the changes: if it finds suspicious code, or is unavailable, nothing is merged;
+1. an automatic check reviews the changes: if it finds suspicious code, nothing is merged; if it is unavailable, the
+   antivirus scans of step 3 remain;
 2. the changes are merged; the new texts are translated automatically and the setup is updated;
 3. the executables and the setup are built and scanned on a test branch; if the build fails, the pipeline tries to fix it;
 4. only if everything passes do the changes reach `main` and a new release comes out.
