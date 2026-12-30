@@ -682,5 +682,4 @@ inline constexpr ItalianText kItalianTexts[] = {
     {Text::IdleFastHint, L"La base ignora la propria manopola e i propri pulsanti mentre l'immagine cambia rapidamente, come con Stelle o una GIF veloce. I comandi sulle cuffie continuano a funzionare."},
     {Text::VisualizerHintSilentKnob, L"Barre che seguono il suono riempiono tutto lo schermo delle cuffie, come un equalizzatore. Nel frattempo la base ignora la propria manopola e i propri pulsanti; i comandi sulle cuffie continuano a funzionare. Le schermate dei componenti, come i messaggi di Discord, compaiono in primo piano."},
     {Text::ScreenTimeoutHint, L"È il timeout proprio della base e il suono non lo blocca. Mentre è attivo il salvaschermo di OpenChatMix, la base non avvia il suo. Se Avvia dopo è più lungo di Timeout dello schermo, interviene prima la base."},
-    {Text::SurroundHint, L"Attiva e disattiva l'effetto DTS che SteelSeries GG installa in Windows e, insieme, l'icona sulla base. GG può restare chiuso; il profilo si sceglie lì. Attivare qui il DTS mentre è disattivato in GG è sperimentale: se il suono non cambia, segnalalo su GitHub. Senza quell'effetto cambia solo l'icona."},
 };
