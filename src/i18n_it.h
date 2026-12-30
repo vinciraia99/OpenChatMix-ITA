@@ -677,4 +677,10 @@ inline constexpr ItalianText kItalianTexts[] = {
     {Text::MicAppDuck, L"Abbassa mentre parlo"},
     {Text::MicAppToggle, L"Suono dell'app nel microfono"},
     {Text::MicAppUnavailable, L"Qui Windows non può registrare una singola app: serve Windows 10 versione 2004 o successiva."},
+    {Text::IdleHintSilentKnob, L"Compare sullo schermo delle cuffie quando non c'è alcun suono, per evitare il burn-in dell'OLED. Un suono o una modifica in OpenChatMix fanno tornare la schermata abituale, la manopola no."},
+    {Text::IdleHintWhileSoundSilentKnob, L"Compare sullo schermo delle cuffie anche durante la riproduzione, per evitare il burn-in dell'OLED. Una modifica in OpenChatMix o la scorciatoia del salvaschermo fanno tornare la schermata abituale finché l'attesa non trascorre di nuovo, la manopola no."},
+    {Text::IdleFastHint, L"La base ignora la propria manopola e i propri pulsanti mentre l'immagine cambia rapidamente, come con Stelle o una GIF veloce. I comandi sulle cuffie continuano a funzionare."},
+    {Text::VisualizerHintSilentKnob, L"Barre che seguono il suono riempiono tutto lo schermo delle cuffie, come un equalizzatore. Nel frattempo la base ignora la propria manopola e i propri pulsanti; i comandi sulle cuffie continuano a funzionare. Le schermate dei componenti, come i messaggi di Discord, compaiono in primo piano."},
+    {Text::ScreenTimeoutHint, L"È il timeout proprio della base e il suono non lo blocca. Mentre è attivo il salvaschermo di OpenChatMix, la base non avvia il suo. Se Avvia dopo è più lungo di Timeout dello schermo, interviene prima la base."},
+    {Text::SurroundHint, L"Attiva e disattiva l'effetto DTS che SteelSeries GG installa in Windows e, insieme, l'icona sulla base. GG può restare chiuso; il profilo si sceglie lì. Attivare qui il DTS mentre è disattivato in GG è sperimentale: se il suono non cambia, segnalalo su GitHub. Senza quell'effetto cambia solo l'icona."},
 };
